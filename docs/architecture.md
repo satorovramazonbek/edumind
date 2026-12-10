@@ -14,8 +14,9 @@
 | `core` | Abstract modellar (`TimeStampedModel`, `OwnedModel`), mixinlar (`TeacherRequiredMixin`, `StudentRequiredMixin`, `CourseMemberRequiredMixin`, `CourseOwnerRequiredMixin`), `BootstrapFormMixin`, `generate_code`, `seed_demo` |
 | `accounts` | Email bilan kiradigan `User`, rollar → `Group`/`Permission` (`roles.py`), auth sahifalari |
 | `courses` | `Course` (taklif kodi, talabalar M2M), `Topic` |
+| `questionbank` | Savollar banki sahifalari, `ImportJob` (yuklash → ko'rib chiqish → tasdiqlash), eksport. Mantiq `services.py` da (Facade): `import_questions()`, `create_import_job()`, `export_questions()`; `CourseQuestionImporter` — `edumind_io.BaseImporter` ning davomi (Template Method), filtr — `django-filter` |
 | `quizzes` | Kurs ichida testlarni boshqarish — `django-quizkit` ustidagi yupqa qatlam (ruxsatlar, formalar, shablonlar) |
-| `questionbank`, `assessment`, `notifications`, `reports` | keyingi bosqichlarda |
+| `assessment`, `notifications`, `reports` | keyingi bosqichlarda |
 
 ## django-quizkit ichida
 
@@ -37,3 +38,23 @@
   faqat kurs egasi; `CourseMemberRequiredMixin` — egasi yoki kurs talabasi).
 - `core` mixinlari `courses` ni import qilmaydi: kurs obyekti `is_member()` / `is_owned_by()`
   metodlariga ega bo'lishi kifoya.
+
+## Savollar importi
+
+```mermaid
+sequenceDiagram
+    participant T as O'qituvchi
+    participant V as ImportView
+    participant S as services (Facade)
+    participant IO as edumind-io
+    participant DB as quizkit.Question
+    T->>V: fayl (≤ 5 MB, .xlsx/.csv/.txt)
+    V->>S: create_import_job()
+    S->>IO: BaseImporter.run(dry_run=True) — o'qish, tekshirish
+    S-->>V: ImportJob (to'g'ri / xato qatorlar, yangi mavzular)
+    T->>V: ko'rib chiqish sahifasida "Import qilish"
+    V->>S: confirm_import_job()
+    S->>IO: run() — to'g'ri qatorlar
+    IO->>S: save() — bulk_create
+    S->>DB: Question + Choice
+```

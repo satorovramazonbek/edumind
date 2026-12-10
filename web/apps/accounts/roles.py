@@ -35,6 +35,8 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.change_topic",
         "courses.delete_topic",
         *QUIZKIT_MANAGE,
+        "questionbank.view_importjob",
+        "questionbank.add_importjob",
     ],
     Role.TEACHER: [
         "courses.view_course",
@@ -46,6 +48,8 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.change_topic",
         "courses.delete_topic",
         *QUIZKIT_MANAGE,
+        "questionbank.view_importjob",
+        "questionbank.add_importjob",
     ],
     Role.STUDENT: [
         "courses.view_course",

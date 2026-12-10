@@ -1,0 +1,10 @@
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'courses:list' %}">Kurslarim</a></li>
+  <li class="breadcrumb-item"><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></li>
+  {% if current %}
+  <li class="breadcrumb-item"><a href="{% url 'questionbank:list' course.pk %}">Savollar banki</a></li>
+  <li class="breadcrumb-item active">{{ current }}</li>
+  {% else %}
+  <li class="breadcrumb-item active">Savollar banki</li>
+  {% endif %}
+</ol></nav>
