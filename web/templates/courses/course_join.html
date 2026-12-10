@@ -1,0 +1,10 @@
+{% extends "partials/auth_card.html" %}
+{% block title %}Kursga qo'shilish{% endblock %}
+{% block card %}
+<h1 class="h4 mb-3">Kursga qo'shilish</h1>
+<p class="text-muted small">O'qituvchingiz bergan taklif kodini kiriting.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <button class="btn btn-primary w-100" type="submit">Qo'shilish</button>
+</form>
+{% endblock %}

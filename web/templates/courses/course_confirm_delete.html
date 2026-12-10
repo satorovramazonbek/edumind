@@ -1,0 +1,10 @@
+{% extends "partials/auth_card.html" %}
+{% block title %}Kursni o'chirish{% endblock %}
+{% block card %}
+<h1 class="h4 mb-3 text-danger">Kursni o'chirish</h1>
+<p>“<strong>{{ course.title }}</strong>” kursi, uning barcha mavzulari va talabalar ro'yxati o'chiriladi. Bu amalni qaytarib bo'lmaydi.</p>
+<form method="post">{% csrf_token %}
+  <button class="btn btn-danger" type="submit">Ha, o'chirish</button>
+  <a class="btn btn-link" href="{{ course.get_absolute_url }}">Bekor qilish</a>
+</form>
+{% endblock %}

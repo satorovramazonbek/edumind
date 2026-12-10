@@ -1,0 +1,10 @@
+{% extends "partials/auth_card.html" %}
+{% block title %}{% if object %}Kursni tahrirlash{% else %}Yangi kurs{% endif %}{% endblock %}
+{% block card %}
+<h1 class="h4 mb-4">{% if object %}Kursni tahrirlash{% else %}Yangi kurs{% endif %}</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <button class="btn btn-primary" type="submit">Saqlash</button>
+  <a class="btn btn-link" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'courses:list' %}{% endif %}">Bekor qilish</a>
+</form>
+{% endblock %}
