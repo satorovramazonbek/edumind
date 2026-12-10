@@ -1,31 +1,97 @@
 # django-quizkit
 
 Istalgan Django loyihasiga ulanadigan, qayta ishlatiladigan test (quiz) ilovasi.
-Foydalanuvchi va kurs modellariga to'g'ridan-to'g'ri bog'lanmaydi.
-
-> Holat: `0.1.0` — skelet. Modellar, baholash strategiyalari va `example_project` `0.2.0` versiyada qo'shiladi.
+Loyihaning foydalanuvchi, kurs yoki mavzu modellariga to'g'ridan-to'g'ri bog'lanmaydi.
 
 ## Ulash
 
 ```bash
-pip install django-quizkit
+pip install django-quizkit        # yoki: pip install -e packages/django-quizkit
 ```
 
 ```python
 # settings.py
-INSTALLED_APPS = [..., "quizkit"]
+INSTALLED_APPS = [..., "django.contrib.contenttypes", "quizkit"]
 
 QUIZKIT = {
-    "DEFAULT_SCORING": "all_or_nothing",
+    "DEFAULT_SCORING": "partial",  # all_or_nothing | partial | negative
+    "TOPIC_MODEL": "courses.Topic",  # ixtiyoriy
 }
 
 # urls.py
 (path("quiz/", include("quizkit.urls")),)
 ```
 
-## Sozlamalar
+```bash
+python manage.py migrate quizkit
+```
 
-Barcha standart qiymatlar `quizkit/conf.py` faylida. Loyiha `QUIZKIT` lug'ati orqali istalgan kalitni qayta belgilaydi.
+## Loyihaga bog'lanish
+
+| Bog'lanish | Qanday |
+|---|---|
+| Foydalanuvchi | `settings.AUTH_USER_MODEL` |
+| Kontekst (kurs, guruh, …) | `GenericForeignKey`: `quiz.context = course`, `Quiz.objects.for_context(course)` |
+| Mavzu | `GenericForeignKey`: `question.topic = topic`, `Question.objects.for_topic(topic)` |
+
+## Sozlamalar (`QUIZKIT`)
+
+| Kalit | Standart | Tavsif |
+|---|---|---|
+| `DEFAULT_SCORING` | `"all_or_nothing"` | Yangi testning baholash usuli |
+| `NEGATIVE_MARKING_PENALTY` | `0.25` | Manfiy baholashda noto'g'ri javob uchun ayiriladigan ulush |
+| `TOPIC_MODEL` | `None` | Mavzu modeli (`"app_label.Model"`) |
+| `GRACE_PERIOD_SECONDS` | `5` | Vaqt tugaganidan keyingi imtiyoz |
+| `BASE_TEMPLATE` | `"quizkit/base.html"` | Paket shablonlari kengaytiradigan bazaviy shablon |
+
+Shablonlarni loyihaning `templates/quizkit/` papkasida qayta yozish mumkin.
+
+## Baholash strategiyalari (Strategy + Factory)
+
+| Nomi | Klass | Qoida |
+|---|---|---|
+| `all_or_nothing` | `AllOrNothing` | To'liq to'g'ri — to'liq ball, aks holda 0 |
+| `partial` | `PartialCredit` | `ball × max(0, to'g'ri/jami_to'g'ri − noto'g'ri/jami_noto'g'ri)` |
+| `negative` | `NegativeMarking` | To'g'ri — ball, noto'g'ri — `−ball × penalty`, javobsiz — 0 |
+
+Qisqa javob katta-kichik harf va ortiqcha bo'shliqlarsiz solishtiriladi. Yangi usul qo'shish:
+
+```python
+from quizkit.scoring import ScoringStrategy, register_scoring
+
+
+@register_scoring
+class Strict(ScoringStrategy):
+    name = "strict"
+    label = "Qattiq"
+
+    def score_choices(self, *, correct, selected, total, points):
+        return points if selected == correct else -points
+```
+
+Usul avtomatik ravishda `Quiz.scoring` tanlovlarida paydo bo'ladi, migratsiya kerak emas.
+
+## Test tuzish
+
+```python
+from quizkit.services import set_manual_questions, publish_quiz, create_attempt, grade_attempt
+
+set_manual_questions(quiz, [q1.pk, q2.pk])  # qo'lda
+QuizRule(quiz=quiz, topic=topic, difficulty="easy", count=5)  # yoki qoida bo'yicha tasodifiy
+publish_quiz(quiz)  # tekshiradi va quiz_published signalini yuboradi
+attempt = create_attempt(quiz, user)  # savollar va variantlar tartibi muzlatiladi
+grade_attempt(attempt)  # testning strategiyasi bilan baholaydi -> attempt_graded signali
+```
+
+## Signallar (Observer)
+
+- `quizkit.signals.quiz_published(quiz)` — test e'lon qilinganda;
+- `quizkit.signals.attempt_graded(attempt)` — natija chiqqanda (tranzaksiyadan keyin).
+
+## example_project
+
+[`example_project/`](example_project/README.md) — paketni EduMind'siz ishlatuvchi
+"haydovchilik guvohnomasi testi" loyihasi.
 
 ## Testlar
 
