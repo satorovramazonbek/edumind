@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Importni ko'rib chiqish{% endblock %}
+{% block content %}
+{% include "questionbank/_breadcrumb.html" with current="Importni ko'rib chiqish" %}
+
+<h1 class="h4 mb-3">{{ job.original_name }} <span class="badge text-bg-light border fs-6 align-middle">{{ job.format|upper }}</span></h1>
+
+{% if not job.is_pending %}
+<div class="alert alert-info">Bu import yakunlangan: {{ job.get_status_display|lower }}{% if job.status == 'done' %} ({{ job.imported_count }} ta savol){% endif %}.
+  <a href="{% url 'questionbank:list' course.pk %}">Savollar bankiga qaytish</a></div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-4"><div class="card border-0 shadow-sm text-center"><div class="card-body py-2"><div class="fs-4 fw-semibold">{{ job.total_rows }}</div><div class="small text-muted">Jami qatorlar</div></div></div></div>
+  <div class="col-4"><div class="card border-0 shadow-sm text-center"><div class="card-body py-2"><div class="fs-4 fw-semibold text-success">{{ job.valid_rows }}</div><div class="small text-muted">To'g'ri</div></div></div></div>
+  <div class="col-4"><div class="card border-0 shadow-sm text-center"><div class="card-body py-2"><div class="fs-4 fw-semibold {% if job.error_count %}text-danger{% endif %}">{{ job.error_count }}</div><div class="small text-muted">Xato</div></div></div></div>
+</div>
+
+{% if job.error_rows %}
+<div class="card border-0 shadow-sm mb-3 border-start border-danger border-3">
+  <div class="card-header bg-white fw-semibold text-danger"><i class="bi bi-exclamation-triangle"></i> Xato qatorlar — import qilinmaydi</div>
+  <div class="table-responsive"><table class="table table-sm mb-0 small">
+    <thead><tr><th style="width:6rem">Qator</th><th>Sababi</th></tr></thead>
+    <tbody>{% for e in job.error_rows %}<tr><td>{{ e.row }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endif %}
+
+{% if job.new_topics %}
+<div class="alert alert-info small"><i class="bi bi-bookmark-plus"></i> Kursda yo'q mavzular yaratiladi: <strong>{{ job.new_topics|join:", " }}</strong></div>
+{% endif %}
+
+{% if entries %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header bg-white fw-semibold">Import qilinadigan savollar</div>
+  <div class="table-responsive"><table class="table table-sm table-hover mb-0 small align-middle">
+    <thead><tr><th>Qator</th><th>Savol</th><th>Turi</th><th>Mavzu</th><th>Qiyinlik</th><th>Ball</th><th>To'g'ri javob</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr>
+        <td class="text-muted">{{ e.row }}</td>
+        <td>{{ e.question.text|truncatechars:80 }}</td>
+        <td>{{ e.type }}</td>
+        <td>{{ e.question.topic|default:"—" }}</td>
+        <td>{{ e.difficulty }}</td>
+        <td>{{ e.question.points|floatformat:"-2" }}</td>
+        <td>{% if e.question.answers %}{{ e.question.answers|join:" | " }}{% else %}{% for c in e.question.correct_choices %}{{ c.text }}{% if not forloop.last %}; {% endif %}{% endfor %}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if hidden_entries %}<div class="card-footer bg-white small text-muted">Yana {{ hidden_entries }} ta savol ko'rsatilmadi.</div>{% endif %}
+</div>
+{% endif %}
+
+<form method="post" class="d-flex flex-wrap gap-2">{% csrf_token %}
+  {% if job.valid_rows %}
+  <button class="btn btn-success" type="submit" name="action" value="confirm"><i class="bi bi-check2-all"></i> {{ job.valid_rows }} ta savolni import qilish</button>
+  {% endif %}
+  <button class="btn btn-outline-secondary" type="submit" name="action" value="cancel">Bekor qilish</button>
+  {% if job.error_count %}<span class="small text-muted align-self-center">Xato qatorlarni tuzatib, faylni qayta yuklashingiz mumkin.</span>{% endif %}
+</form>
+{% endif %}
+{% endblock %}
