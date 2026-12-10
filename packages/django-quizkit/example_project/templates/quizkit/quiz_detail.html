@@ -1,0 +1,7 @@
+{% extends quizkit_base %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<h1>{{ quiz.title }}</h1>
+<p><em>Bu shablon example_project ichida qayta yozilgan (override).</em></p>
+<p>{{ quiz.question_count }} ta savol · {{ quiz.get_scoring_display }}</p>
+{% endblock %}
