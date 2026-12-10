@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'courses:list' %}">Kurslarim</a></li>
+  <li class="breadcrumb-item active">{{ course.title }}</li>
+</ol></nav>
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ course.title }} {% if not course.is_active %}<span class="badge text-bg-secondary fs-6 align-middle">Nofaol</span>{% endif %}</h1>
+    <div class="text-muted small">O'qituvchi: {{ course.owner }}</div>
+  </div>
+  {% if is_owner %}
+  <div class="btn-group">
+    <a class="btn btn-outline-secondary" href="{% url 'courses:update' course.pk %}"><i class="bi bi-pencil"></i> Tahrirlash</a>
+    <a class="btn btn-outline-danger" href="{% url 'courses:delete' course.pk %}"><i class="bi bi-trash"></i> O'chirish</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if course.description %}<p class="mb-4">{{ course.description|linebreaksbr }}</p>{% endif %}
+
+<div class="row g-4">
+  <div class="{% if is_owner %}col-lg-7{% else %}col-12{% endif %}">
+    <div class="card border-0 shadow-sm" id="topics">
+      <div class="card-header bg-white fw-semibold">Mavzular ({{ topics|length }})</div>
+      <ul class="list-group list-group-flush">
+        {% for topic in topics %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><span class="text-muted me-2">{{ topic.order }}.</span>{{ topic.title }}</span>
+          {% if is_owner %}
+          <span class="btn-group btn-group-sm">
+            <a class="btn btn-outline-secondary" href="{% url 'courses:topic_update' course.pk topic.pk %}" title="Tahrirlash"><i class="bi bi-pencil"></i></a>
+            <a class="btn btn-outline-danger" href="{% url 'courses:topic_delete' course.pk topic.pk %}" title="O'chirish"><i class="bi bi-trash"></i></a>
+          </span>
+          {% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">Mavzular hali qo'shilmagan.</li>
+        {% endfor %}
+      </ul>
+      {% if is_owner %}
+      <div class="card-body border-top">
+        <form method="post" action="{% url 'courses:topic_create' course.pk %}" class="row g-2">{% csrf_token %}
+          <div class="col-sm-8">{{ topic_form.title }}</div>
+          <div class="col-sm-4"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-plus-lg"></i> Mavzu qo'shish</button></div>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if is_owner %}
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Taklif kodi</div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-2">
+          <code class="fs-4 user-select-all" id="invite-code">{{ course.invite_code }}</code>
+          <button class="btn btn-sm btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText('{{ course.invite_code }}')" title="Nusxalash"><i class="bi bi-clipboard"></i></button>
+        </div>
+        <p class="small text-muted mt-2 mb-2">Talabalar shu kod bilan kursga qo'shiladi.</p>
+        <form method="post" action="{% url 'courses:regenerate_code' course.pk %}" onsubmit="return confirm('Eski kod ishlamay qoladi. Davom etasizmi?')">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-warning" type="submit"><i class="bi bi-arrow-repeat"></i> Yangi kod yaratish</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Talabalar ({{ students|length }})</div>
+      <ul class="list-group list-group-flush">
+        {% for s in students %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ s.full_name }}<br><small class="text-muted">{{ s.email }}</small></span>
+          <form method="post" action="{% url 'courses:remove_student' course.pk s.pk %}" onsubmit="return confirm('{{ s.full_name }} kursdan chiqarilsinmi?')">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit" title="Kursdan chiqarish"><i class="bi bi-person-dash"></i></button>
+          </form>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">Hali talaba qo'shilmagan.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

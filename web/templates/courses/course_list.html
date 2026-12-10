@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Kurslarim{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Kurslarim</h1>
+  <div>
+    {% if user.is_teacher %}<a class="btn btn-primary" href="{% url 'courses:create' %}"><i class="bi bi-plus-lg"></i> Yangi kurs</a>{% endif %}
+    {% if user.is_student %}<a class="btn btn-outline-primary" href="{% url 'courses:join' %}"><i class="bi bi-key"></i> Kursga qo'shilish</a>{% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for course in courses %}
+  <div class="col-12 col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h2 class="h5 card-title"><a class="stretched-link text-decoration-none" href="{{ course.get_absolute_url }}">{{ course.title }}</a></h2>
+          {% if not course.is_active %}<span class="badge text-bg-secondary">Nofaol</span>{% endif %}
+        </div>
+        <p class="card-text text-muted small">{{ course.description|truncatewords:20|default:"Tavsif yo'q" }}</p>
+      </div>
+      <div class="card-footer bg-white small text-muted d-flex justify-content-between">
+        <span><i class="bi bi-person"></i> {{ course.owner }}</span>
+        <span><i class="bi bi-people"></i> {{ course.student_count }} · <i class="bi bi-list-ul"></i> {{ course.topic_count }}</span>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="text-center text-muted py-5 bg-white rounded">
+      <i class="bi bi-journal-x fs-1"></i>
+      {% if user.is_teacher %}
+      <p class="mt-2">Hali kurs yo'q. Birinchi kursingizni yarating.</p>
+      {% else %}
+      <p class="mt-2">Siz hali hech qaysi kursga qo'shilmagansiz. O'qituvchidan taklif kodini so'rang.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4"><ul class="pagination justify-content-center">
+  {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+  {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}
