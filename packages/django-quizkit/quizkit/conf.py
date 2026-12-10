@@ -54,3 +54,19 @@ def _reload(*, setting: str, **kwargs: Any) -> None:
 
 
 setting_changed.connect(_reload)
+
+
+def get_topic_model():
+    """``QUIZKIT["TOPIC_MODEL"]`` dagi model klassi yoki ``None``."""
+    from django.apps import apps
+    from django.core.exceptions import ImproperlyConfigured
+
+    label = quizkit_settings.TOPIC_MODEL
+    if not label:
+        return None
+    try:
+        return apps.get_model(label, require_ready=False)
+    except (LookupError, ValueError) as exc:
+        raise ImproperlyConfigured(
+            f"QUIZKIT['TOPIC_MODEL'] = {label!r}: model topilmadi ('app_label.Model' kerak)"
+        ) from exc
