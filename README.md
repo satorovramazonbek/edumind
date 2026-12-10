@@ -1,0 +1,102 @@
+# EduMind
+
+[![CI](https://github.com/satorovramazonbek/edumind/actions/workflows/ci.yml/badge.svg)](https://github.com/satorovramazonbek/edumind/actions/workflows/ci.yml)
+
+O'qituvchilar kurs, savollar banki va testlar yaratadigan, talabalar test topshirib natijalarini
+kuzatadigan Django veb-platformasi. Platforma qayta ishlatiladigan komponentlardan yig'iladi.
+
+> **Holat:** 1-bosqich (`v0.1.0`) — repozitoriy, Docker, CI, `core`, `accounts`, `courses`,
+> ikkala paket skeleti.
+
+## Arxitektura
+
+```mermaid
+flowchart LR
+    io["edumind-io<br/>(sof Python)"] --> web
+    qk["django-quizkit<br/>(Django ilova)"] --> web
+    subgraph web["web/ — EduMind"]
+        core --> accounts & courses & questionbank & assessment & notifications & reports
+    end
+```
+
+| Qism | Joyi | Vazifasi |
+|---|---|---|
+| `edumind-io` | [`packages/edumind-io`](packages/edumind-io/README.md) | Savollarni XLSX/CSV/Aiken/GIFT formatlarida o'qish va yozish, Django'siz |
+| `django-quizkit` | [`packages/django-quizkit`](packages/django-quizkit/README.md) | Istalgan Django loyihasiga ulanadigan test ilovasi |
+| `web/` | `web/apps/*` | EduMind loyihasi |
+
+Batafsil: [`docs/architecture.md`](docs/architecture.md).
+
+## Ishga tushirish (Docker)
+
+```bash
+cp .env.example .env          # SECRET_KEY ni o'zgartiring
+docker compose up --build
+docker compose exec web python manage.py seed_demo
+```
+
+Sayt: <http://localhost:8000>, admin panel: <http://localhost:8000/admin/>.
+
+## Lokal ishga tushirish (Docker'siz)
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e packages/edumind-io -e packages/django-quizkit -r web/requirements-dev.txt
+cp .env.example .env          # DATABASE_URL qatorini o'chirsangiz SQLite ishlatiladi
+cd web
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+
+## `.env` o'zgaruvchilari
+
+| O'zgaruvchi | Tavsif |
+|---|---|
+| `SECRET_KEY` | Django maxfiy kaliti (majburiy) |
+| `DEBUG` | `True` faqat dev rejimida |
+| `ALLOWED_HOSTS` | Vergul bilan ajratilgan hostlar |
+| `DATABASE_URL` | `postgres://user:pass@host:5432/db` (bo'lmasa SQLite) |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `db` konteyneri uchun |
+| `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL` | Email sozlamalari (dev: konsol) |
+
+## Demo foydalanuvchilar
+
+`python manage.py seed_demo` buyrug'idan keyin (parol hammasida `demo12345`):
+
+| Email | Rol |
+|---|---|
+| admin@edumind.uz | Administrator |
+| teacher@edumind.uz | O'qituvchi |
+| student1@edumind.uz, student2@edumind.uz | Talaba |
+
+## Testlar
+
+```bash
+cd web && pytest --cov=apps
+cd packages/edumind-io && pytest --cov=edumind_io
+cd packages/django-quizkit && pytest --cov=quizkit
+ruff check . && ruff format --check .
+```
+
+Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94%.
+
+## Bajarilgan funksional talablar
+
+**1. Foydalanuvchilar va kurslar**
+- [x] Ro'yxatdan o'tish, kirish, chiqish (email orqali)
+- [x] Rollar: Administrator, O'qituvchi, Talaba — Django `Group` / `Permission` orqali
+- [x] O'qituvchi kurs yaratadi, tahrirlaydi, o'chiradi; talabalar taklif kodi orqali qo'shiladi
+- [x] Kurs ichida mavzular (Topic)
+- [x] (Q) Parolni email orqali tiklash
+- [ ] (Q) Google orqali kirish (OAuth2)
+
+## AI foydalanish
+
+Loyiha skeleti (papka tuzilmasi, Docker, CI) va 1-bosqich kodi (`core`, `accounts`, `courses`,
+shablonlar, testlar) yozishda Claude Code (AI yordamchi) ishlatildi. Barcha kod ko'rib chiqildi
+va testlar bilan tekshirildi.
+
+## Litsenziya
+
+[MIT](LICENSE)
