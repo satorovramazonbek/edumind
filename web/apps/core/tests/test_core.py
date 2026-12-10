@@ -32,3 +32,7 @@ def test_seed_demo_is_idempotent():
     course = Course.objects.get()
     assert course.topics.count() == 4
     assert course.students.count() == 2
+    from quizkit.models import Question, Quiz
+
+    assert Question.objects.for_context(course).count() == 8
+    assert Quiz.objects.for_context(course).count() == 2

@@ -15,6 +15,12 @@ GROUP_NAMES = {
     Role.STUDENT: "Talaba",
 }
 
+QUIZKIT_MANAGE = [
+    f"quizkit.{action}_{model}"
+    for model in ("quiz", "quizrule", "question", "choice")
+    for action in ("view", "add", "change", "delete")
+]
+
 # "app_label.codename" ko'rinishida
 ROLE_PERMISSIONS: dict[str, list[str]] = {
     Role.ADMIN: [
@@ -28,10 +34,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.add_topic",
         "courses.change_topic",
         "courses.delete_topic",
-        "quizkit.view_question",
-        "quizkit.add_question",
-        "quizkit.change_question",
-        "quizkit.delete_question",
+        *QUIZKIT_MANAGE,
         "questionbank.view_importjob",
         "questionbank.add_importjob",
     ],
@@ -44,10 +47,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.add_topic",
         "courses.change_topic",
         "courses.delete_topic",
-        "quizkit.view_question",
-        "quizkit.add_question",
-        "quizkit.change_question",
-        "quizkit.delete_question",
+        *QUIZKIT_MANAGE,
         "questionbank.view_importjob",
         "questionbank.add_importjob",
     ],
@@ -55,6 +55,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.view_course",
         "courses.view_topic",
         "courses.join_course",
+        "quizkit.view_quiz",
     ],
 }
 

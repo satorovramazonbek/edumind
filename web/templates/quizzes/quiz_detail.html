@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+{% include "quizzes/_breadcrumb.html" with quiz=None crumb=quiz.title %}
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ quiz.title }}</h1>
+    {% if is_owner %}<div>{% include "quizzes/_badges.html" %}</div>{% endif %}
+  </div>
+  {% if is_owner %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'quizzes:preview' course.pk quiz.pk %}"><i class="bi bi-eye"></i> Ko'rib chiqish</a>
+    <a class="btn btn-outline-secondary" href="{% url 'quizzes:update' course.pk quiz.pk %}"><i class="bi bi-gear"></i> Sozlamalar</a>
+    <form method="post" action="{% url 'quizzes:publish' course.pk quiz.pk %}">{% csrf_token %}
+      {% if quiz.is_published %}
+      <button class="btn btn-outline-warning" name="action" value="unpublish"><i class="bi bi-eye-slash"></i> E'londan olish</button>
+      {% else %}
+      <button class="btn btn-success" name="action" value="publish"><i class="bi bi-megaphone"></i> E'lon qilish</button>
+      {% endif %}
+    </form>
+    <a class="btn btn-outline-danger" href="{% url 'quizzes:delete' course.pk quiz.pk %}"><i class="bi bi-trash"></i></a>
+  </div>
+  {% endif %}
+</div>
+
+{% if quiz.description %}<p>{{ quiz.description|linebreaksbr }}</p>{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Sozlamalar</div>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item d-flex justify-content-between"><span>Savollar soni</span><strong>{{ quiz.question_count }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Vaqt</span><strong>{% if quiz.time_limit_min %}{{ quiz.time_limit_min }} daqiqa{% else %}cheklanmagan{% endif %}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Urinishlar</span><strong>{% if quiz.max_attempts %}{{ quiz.max_attempts }}{% else %}cheklanmagan{% endif %}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Baholash</span><strong>{{ quiz.get_scoring_display }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Boshlanish</span><strong>{{ quiz.opens_at|date:"d.m.Y H:i"|default:"—" }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Tugash</span><strong>{{ quiz.closes_at|date:"d.m.Y H:i"|default:"—" }}</strong></li>
+        {% if is_owner %}
+        <li class="list-group-item d-flex justify-content-between"><span>Tanlash</span><strong>{{ quiz.get_selection_mode_display }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Savollarni aralashtirish</span><strong>{{ quiz.shuffle|yesno:"ha,yo'q" }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Variantlarni aralashtirish</span><strong>{{ quiz.shuffle_choices|yesno:"ha,yo'q" }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Izohlarni ko'rsatish</span><strong>{{ quiz.show_explanations|yesno:"ha,yo'q" }}</strong></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  {% if is_owner %}
+  <div class="col-lg-8">
+    {% if quiz.is_random %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Tasodifiy tanlash qoidalari</div>
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead class="small text-muted"><tr><th>Mavzu</th><th>Qiyinlik</th><th>Soni</th><th>Bankda</th><th></th></tr></thead>
+          <tbody>
+            {% for rule, available, problem in rules %}
+            <tr{% if problem is not None %} class="table-warning"{% endif %}>
+              <td>{{ rule.topic|default:"Istalgan mavzu" }}</td>
+              <td>{{ rule.get_difficulty_display|default:"Istalgan" }}</td>
+              <td>{{ rule.count }}</td>
+              <td>{{ available }}{% if problem is not None %} <i class="bi bi-exclamation-triangle text-warning" title="Yetarli emas"></i>{% endif %}</td>
+              <td class="text-end">
+                <form method="post" action="{% url 'quizzes:rule_delete' course.pk quiz.pk rule.pk %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger" title="O'chirish"><i class="bi bi-x-lg"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">Qoida yo'q. Masalan: “1-mavzudan 5 ta oson”.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body border-top">
+        <form method="post" action="{% url 'quizzes:rule_create' course.pk quiz.pk %}" class="row g-2 align-items-end">{% csrf_token %}
+          <div class="col-md-4"><label class="form-label small">Mavzu</label>{{ rule_form.topic }}</div>
+          <div class="col-md-3"><label class="form-label small">Qiyinlik</label>{{ rule_form.difficulty }}</div>
+          <div class="col-md-2"><label class="form-label small">Soni</label>{{ rule_form.count }}</div>
+          <div class="col-md-3"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Qo'shish</button></div>
+        </form>
+        <div class="form-text">Kurs savollar bankida jami {{ bank_size }} ta savol bor.</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Savollar ({{ selected_questions|length }})</span>
+        <a class="btn btn-sm btn-primary" href="{% url 'quizzes:questions' course.pk quiz.pk %}"><i class="bi bi-check2-square"></i> Bankdan tanlash</a>
+      </div>
+      <ol class="list-group list-group-flush list-group-numbered">
+        {% for q in selected_questions %}
+        <li class="list-group-item d-flex justify-content-between align-items-start">
+          <div class="ms-2 me-auto">{{ q.text|truncatechars:120 }}
+            <div class="small text-muted">{{ q.get_type_display }} · {{ q.topic|default:"mavzusiz" }} · {{ q.get_difficulty_display }}</div>
+          </div>
+          <span class="badge text-bg-light border">{{ q.points|floatformat:"-2" }} ball</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">Savollar tanlanmagan. Bankda {{ bank_size }} ta savol bor.</li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

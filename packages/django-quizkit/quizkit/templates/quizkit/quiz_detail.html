@@ -1,0 +1,14 @@
+{% extends quizkit_base %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<h1>{{ quiz.title }}</h1>
+{% if quiz.description %}<p>{{ quiz.description }}</p>{% endif %}
+<ul>
+  <li>Savollar: {{ quiz.question_count }}</li>
+  <li>Vaqt: {% if quiz.time_limit_min %}{{ quiz.time_limit_min }} daqiqa{% else %}cheklanmagan{% endif %}</li>
+  <li>Urinishlar: {% if quiz.max_attempts %}{{ quiz.max_attempts }}{% else %}cheklanmagan{% endif %}</li>
+  <li>Baholash: {{ quiz.get_scoring_display }}</li>
+  {% if quiz.opens_at %}<li>Boshlanadi: {{ quiz.opens_at }}</li>{% endif %}
+  {% if quiz.closes_at %}<li>Tugaydi: {{ quiz.closes_at }}</li>{% endif %}
+</ul>
+{% endblock %}

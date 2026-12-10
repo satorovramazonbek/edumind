@@ -99,6 +99,15 @@ Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94
 - [x] Eksport: XLSX, CSV (va Aiken); namuna fayllar
 - [ ] (Q) Moodle GIFT formati
 
+**3. Testlar (`django-quizkit` + `web/apps/quizzes`)**
+- [x] Test sozlamalari: nomi, vaqt cheklovi, urinishlar soni, boshlanish va tugash sanasi
+- [x] Ikki usulda tuzish: bankdan qo'lda tanlash (filtr/qidiruv bilan) yoki qoida bo'yicha tasodifiy
+  tanlash ("1-mavzudan 5 ta oson")
+- [x] Savol va javob variantlari tartibini aralashtirish
+- [x] Baholash usuli testga qarab: hammasi yoki hech narsa, qisman ball, manfiy ball
+- [x] E'lon qilishdan oldin tekshiruv va o'qituvchi uchun "ko'rib chiqish" sahifasi
+- [ ] (Q) PDF sertifikat
+
 ## AI foydalanish
 
 Loyiha skeleti (papka tuzilmasi, Docker, CI) va 1-bosqich kodi (`core`, `accounts`, `courses`,

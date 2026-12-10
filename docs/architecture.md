@@ -15,7 +15,18 @@
 | `accounts` | Email bilan kiradigan `User`, rollar → `Group`/`Permission` (`roles.py`), auth sahifalari |
 | `courses` | `Course` (taklif kodi, talabalar M2M), `Topic` |
 | `questionbank` | Savollar banki sahifalari, `ImportJob` (yuklash → ko'rib chiqish → tasdiqlash), eksport. Mantiq `services.py` da (Facade): `import_questions()`, `create_import_job()`, `export_questions()`; `CourseQuestionImporter` — `edumind_io.BaseImporter` ning davomi (Template Method), filtr — `django-filter` |
-| `assessment`, `notifications`, `reports` | 3–4-bosqichlarda |
+| `quizzes` | Kurs ichida testlarni boshqarish — `django-quizkit` ustidagi yupqa qatlam (ruxsatlar, formalar, shablonlar) |
+| `assessment`, `notifications`, `reports` | keyingi bosqichlarda |
+
+## django-quizkit ichida
+
+| Modul | Vazifasi | Pattern |
+|---|---|---|
+| `models.py` | `Question`, `Choice`, `Quiz`, `QuizQuestion`, `QuizRule`, `Attempt`, `Answer` | — |
+| `scoring.py` | `AllOrNothing`, `PartialCredit`, `NegativeMarking`, `get_scoring()` | Strategy + Factory |
+| `selectors.py` | Qo'lda / qoida bo'yicha tanlash, aralashtirish, e'lon oldi tekshiruvi | — |
+| `services.py` | `publish_quiz`, `create_attempt`, `grade_attempt` | Facade |
+| `signals.py` | `quiz_published`, `attempt_graded` | Observer |
 
 ## Rollar va ruxsatlar
 

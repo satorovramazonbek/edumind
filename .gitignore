@@ -20,3 +20,4 @@ staticfiles/
 
 # Topshiriq fayli
 EduMind_loyiha_spetsifikatsiyasi.pdf
+packages/django-quizkit/example_project/db.sqlite3
