@@ -1,0 +1,9 @@
+line-length = 100
+target-version = "py311"
+extend-exclude = ["**/migrations/*"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+
+[lint.isort]
+known-first-party = ["apps", "config", "edumind_io", "quizkit"]
