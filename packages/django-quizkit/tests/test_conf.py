@@ -5,7 +5,7 @@ from quizkit.conf import DEFAULTS, quizkit_settings
 
 
 def test_version():
-    assert __version__ == "0.1.0"
+    assert __version__ == "0.2.0"
 
 
 def test_defaults_used_when_not_overridden():
