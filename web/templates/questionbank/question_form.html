@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Savolni tahrirlash{% else %}Yangi savol{% endif %}{% endblock %}
+{% block content %}
+{% if form.instance.pk %}{% include "questionbank/_breadcrumb.html" with current="Tahrirlash" %}{% else %}{% include "questionbank/_breadcrumb.html" with current="Yangi savol" %}{% endif %}
+
+<div class="row justify-content-center"><div class="col-lg-9">
+<div class="card border-0 shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">{% if form.instance.pk %}Savolni tahrirlash{% else %}Yangi savol{% endif %}</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+
+    <h2 class="h6 mt-4">Javob variantlari</h2>
+    <p class="small text-muted mb-2">
+      To'g'ri javob(lar)ni belgilang. <strong>Qisqa javob</strong> turida har bir yozilgan matn qabul
+      qilinadigan to'g'ri javob hisoblanadi (katta-kichik harf farq qilmaydi).
+      Bo'sh qatorlar e'tiborga olinmaydi.
+    </p>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}
+    <div class="alert alert-danger py-2">{% for e in formset.non_form_errors %}<div>{{ e }}</div>{% endfor %}</div>
+    {% endif %}
+    <div class="vstack gap-2">
+      {% for f in formset %}
+      <div class="row g-2 align-items-center">
+        {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="col-auto text-muted small" style="width:1.5rem">{{ forloop.counter }}.</div>
+        <div class="col">{{ f.text }}{% for e in f.text.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>
+        <div class="col-auto form-check mb-0">{{ f.is_correct }} <label class="form-check-label small" for="{{ f.is_correct.id_for_label }}">To'g'ri</label></div>
+        {% if f.instance.pk %}
+        <div class="col-auto form-check mb-0">{{ f.DELETE }} <label class="form-check-label small text-danger" for="{{ f.DELETE.id_for_label }}">O'chirish</label></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Saqlash</button>
+      {% if not form.instance.pk %}<button class="btn btn-outline-primary" type="submit" name="save_and_new">Saqlash va yana qo'shish</button>{% endif %}
+      <a class="btn btn-link" href="{% url 'questionbank:list' course.pk %}">Bekor qilish</a>
+    </div>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Savollarni import qilish{% endblock %}
+{% block content %}
+{% include "questionbank/_breadcrumb.html" with current="Import" %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm"><div class="card-body p-4">
+      <h1 class="h4 mb-3">Savollarni fayldan import qilish</h1>
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button class="btn btn-primary" type="submit"><i class="bi bi-eye"></i> Tekshirish va ko'rib chiqish</button>
+        <a class="btn btn-link" href="{% url 'questionbank:list' course.pk %}">Bekor qilish</a>
+      </form>
+      <p class="small text-muted mt-3 mb-0">Fayl avval tekshiriladi: to'g'ri savollar va xato qatorlar ro'yxatini ko'rib, keyin importni tasdiqlaysiz.</p>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+      <h2 class="h6">Namuna fayllar</h2>
+      <p class="small text-muted">Har bir savol turidan bittadan misol. Excel/CSV'da ustunlar: <code>type, text, topic, difficulty, points, explanation, A, B, C, D, correct</code> (o'zbekcha nomlar ham bo'ladi: <code>savol, mavzu, qiyinlik, ball, izoh, javob</code>).</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'questionbank:sample' course.pk %}?format=xlsx"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'questionbank:sample' course.pk %}?format=csv"><i class="bi bi-filetype-csv"></i> CSV</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'questionbank:sample' course.pk %}?format=aiken"><i class="bi bi-filetype-txt"></i> Aiken</a>
+      </div>
+    </div></div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Oxirgi importlar</div>
+      <ul class="list-group list-group-flush small">
+        {% for job in recent_jobs %}
+        <li class="list-group-item d-flex justify-content-between gap-2">
+          <span>
+            {% if job.is_pending %}<a href="{% url 'questionbank:import_preview' course.pk job.pk %}">{{ job.original_name }}</a>{% else %}{{ job.original_name }}{% endif %}
+            <br><span class="text-muted">{{ job.created_at|date:"d.m.Y H:i" }}</span>
+          </span>
+          <span class="text-end">
+            <span class="badge {% if job.status == 'done' %}text-bg-success{% elif job.status == 'preview' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ job.get_status_display }}</span>
+            {% if job.status == 'done' %}<br><span class="text-muted">{{ job.imported_count }} ta savol</span>{% endif %}
+          </span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">Hali import qilinmagan.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
