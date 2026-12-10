@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.contenttypes.fields import GenericRelation
 from django.db import IntegrityError, models, transaction
 from django.urls import reverse
 
@@ -33,6 +34,11 @@ class Course(OwnedModel):
         related_name="enrolled_courses",
         blank=True,
         verbose_name="talabalar",
+    )
+    # quizkit savollari kursga GenericForeignKey (context) orqali bog'lanadi;
+    # bu bog'lanish kurs o'chirilganda uning savollarini ham o'chiradi
+    questions = GenericRelation(
+        "quizkit.Question", content_type_field="context_ct", object_id_field="context_id"
     )
 
     objects = CourseQuerySet.as_manager()
