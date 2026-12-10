@@ -23,12 +23,14 @@ DJANGO_APPS = [
     "django.contrib.staticfiles",
 ]
 THIRD_PARTY_APPS = [
+    "django_filters",
     "quizkit",
 ]
 LOCAL_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.courses",
+    "apps.questionbank",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -93,6 +95,9 @@ EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="EduMind <noreply@edumind.local>")
 
 MESSAGE_TAGS = {40: "danger"}  # messages.ERROR -> Bootstrap "danger"
+
+# Yuklanadigan fayllar hajmi questionbank.services.MAX_UPLOAD_SIZE (5 MB) da tekshiriladi
+DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 
 QUIZKIT = {
     "TOPIC_MODEL": "courses.Topic",
