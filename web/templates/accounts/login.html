@@ -1,0 +1,14 @@
+{% extends "partials/auth_card.html" %}
+{% block title %}Kirish{% endblock %}
+{% block card %}
+<h1 class="h4 mb-4">Tizimga kirish</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary w-100" type="submit">Kirish</button>
+</form>
+<div class="d-flex justify-content-between mt-3 small">
+  <a href="{% url 'accounts:password_reset' %}">Parolni unutdingizmi?</a>
+  <a href="{% url 'accounts:register' %}">Ro'yxatdan o'tish</a>
+</div>
+{% endblock %}

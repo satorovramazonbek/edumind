@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: edumind-io ichida Django importi yo'qligini tekshirish
+        run: |
+          if grep -rnE "^\s*(import|from)\s+django" packages/edumind-io/edumind_io; then
+            echo "edumind-io Django'ga bog'liq bo'lmasligi kerak!"; exit 1
+          fi
+
+  edumind-io:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/edumind-io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest --cov=edumind_io --cov-report=term-missing --cov-fail-under=70
+
+  django-quizkit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/django-quizkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest --cov=quizkit --cov-report=term-missing --cov-fail-under=70
+
+  web:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: edumind
+          POSTGRES_USER: edumind
+          POSTGRES_PASSWORD: edumind
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://edumind:edumind@localhost:5432/edumind
+      SECRET_KEY: ci-secret-key
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -e ../packages/edumind-io -e ../packages/django-quizkit
+          pip install -r requirements-dev.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest --cov=apps --cov-report=term-missing --cov-fail-under=40
