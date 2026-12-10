@@ -91,6 +91,14 @@ Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94
 - [x] (Q) Parolni email orqali tiklash
 - [ ] (Q) Google orqali kirish (OAuth2)
 
+**2. Savollar banki** (`questionbank` + `edumind-io`)
+- [x] Savol turlari: bir javobli, ko'p javobli, to'g'ri/noto'g'ri, qisqa javob (aniq matn bilan)
+- [x] Har bir savolda mavzu, qiyinlik darajasi, izoh, ball
+- [x] Savollarni qo'lda yaratish, tahrirlash, o'chirish; mavzu, qiyinlik, tur bo'yicha filtr va qidiruv
+- [x] Import: Excel (XLSX), CSV, Aiken; import oldidan ko'rib chiqish sahifasi va xato qatorlar ro'yxati
+- [x] Eksport: XLSX, CSV (va Aiken); namuna fayllar
+- [ ] (Q) Moodle GIFT formati
+
 ## AI foydalanish
 
 Loyiha skeleti (papka tuzilmasi, Docker, CI) va 1-bosqich kodi (`core`, `accounts`, `courses`,
