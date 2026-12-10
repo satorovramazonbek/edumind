@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.sqlite3
+.coverage
+htmlcov/
+coverage.xml
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+media/
+staticfiles/
+.DS_Store
+.idea/
+.vscode/
+
+# Topshiriq fayli
+EduMind_loyiha_spetsifikatsiyasi.pdf
