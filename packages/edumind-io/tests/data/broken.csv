@@ -1,0 +1,7 @@
+type,text,topic,difficulty,points,explanation,A,B,C,D,correct
+single,To'g'ri savol,,easy,1,,Ha,Yo'q,,,A
+single,,,easy,1,,Ha,Yo'q,,,A
+single,Javob harfi yo'q,,easy,1,,Ha,Yo'q,,,D
+lorem,Noma'lum tur,,easy,1,,Ha,Yo'q,,,A
+single,Qiyinlik xato,,juda qiyin,1,,Ha,Yo'q,,,A
+single,Ikki to'g'ri javob,,easy,1,,Ha,Yo'q,,,"A,B"
