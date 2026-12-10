@@ -2,7 +2,7 @@ from edumind_io import ChoiceDTO, Difficulty, QuestionDTO, QuestionType, __versi
 
 
 def test_version():
-    assert __version__ == "0.1.0"
+    assert __version__ == "0.2.0"
 
 
 def test_question_defaults():
