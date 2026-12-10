@@ -1,0 +1,12 @@
+{% extends quizkit_base %}
+{% block title %}Testlar{% endblock %}
+{% block content %}
+<h1>Testlar</h1>
+<ul>
+  {% for quiz in quizzes %}
+  <li><a href="{% url 'quizkit:quiz_detail' quiz.pk %}">{{ quiz.title }}</a></li>
+  {% empty %}
+  <li>E'lon qilingan test yo'q.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
