@@ -1,0 +1,5 @@
+turi,savol,mavzu,qiyinlik,ball,izoh,A,B,C,D,javob
+single,O'zbekiston poytaxti qaysi shahar?,Geografiya,oson,1,,Samarqand,Toshkent,Buxoro,Xiva,B
+multiple,Qaysilari juft son?,Matematika,o'rta,2,2 ga qoldiqsiz bo'linadi,2,3,4,5,"A,C"
+true_false,Yer Quyosh atrofida aylanadi,Astronomiya,oson,1,,,,,,to'g'ri
+short,2 + 2 * 2 = ?,Matematika,qiyin,1,Avval ko'paytirish,,,,,6|olti

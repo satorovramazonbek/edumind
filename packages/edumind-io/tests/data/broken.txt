@@ -1,0 +1,16 @@
+Variantsiz savol
+ANSWER: A
+
+Javobsiz savol
+A. bir
+B. ikki
+
+Yangi savol
+A. bir
+C. uch
+ANSWER: A
+
+Noto'g'ri javob
+A. bir
+B. ikki
+ANSWER: E

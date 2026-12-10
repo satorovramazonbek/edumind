@@ -1,0 +1,12 @@
+O'zbekiston poytaxti qaysi shahar?
+A. Samarqand
+B. Toshkent
+C. Buxoro
+ANSWER: B
+
+Python'da ro'yxat uzunligini qaysi funksiya qaytaradi?
+A) size()
+B) count()
+C) len()
+D) length()
+ANSWER: C
