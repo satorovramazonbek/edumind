@@ -1,0 +1,13 @@
+{% extends "partials/auth_card.html" %}
+{% block title %}Profil{% endblock %}
+{% block card %}
+<h1 class="h4 mb-3">Profil</h1>
+<dl class="row small">
+  <dt class="col-4">Email</dt><dd class="col-8">{{ user.email }}</dd>
+  <dt class="col-4">Rol</dt><dd class="col-8">{{ user.get_role_display }}</dd>
+</dl>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "partials/form_fields.html" %}
+  <button class="btn btn-primary" type="submit">Saqlash</button>
+</form>
+{% endblock %}
