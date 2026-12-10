@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Ko'rib chiqish · {{ quiz.title }}{% endblock %}
+{% block content %}
+{% include "quizzes/_breadcrumb.html" with crumb="Ko'rib chiqish" %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Talabaga tushishi mumkin bo'lgan variant</h1>
+  <a class="btn btn-outline-secondary btn-sm" href=""><i class="bi bi-shuffle"></i> Boshqa variant</a>
+</div>
+<p class="text-muted small">Faqat o'qituvchi ko'radi: to'g'ri javoblar yashil bilan belgilangan.</p>
+{% if error %}
+<div class="alert alert-warning">{{ error }}</div>
+{% else %}
+{% for question, choices in items %}
+<div class="card border-0 shadow-sm mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between"><strong>{{ forloop.counter }}. {{ question.text|linebreaksbr }}</strong>
+    <span class="badge text-bg-light border">{{ question.points|floatformat:"-2" }} ball</span></div>
+  <div class="small text-muted mb-2">{{ question.get_type_display }} · {{ question.get_difficulty_display }}</div>
+  {% if question.is_short %}
+    <div>Qabul qilinadigan javob(lar): {% for c in choices %}<code>{{ c.text }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+  {% else %}
+  <ul class="list-unstyled mb-0">
+    {% for c in choices %}<li class="{% if c.is_correct %}text-success fw-semibold{% endif %}"><i class="bi {% if c.is_correct %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i> {{ c.text }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if question.explanation %}<div class="small mt-2 text-muted"><i class="bi bi-info-circle"></i> {{ question.explanation }}</div>{% endif %}
+</div></div>
+{% empty %}
+<div class="alert alert-info">Testda savol yo'q.</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -21,6 +21,8 @@
 
 {% if course.description %}<p class="mb-4">{{ course.description|linebreaksbr }}</p>{% endif %}
 
+<a class="btn btn-outline-primary mb-4" href="{% url 'quizzes:list' course.pk %}"><i class="bi bi-ui-checks"></i> Testlar</a>
+
 <div class="row g-4">
   <div class="{% if is_owner %}col-lg-7{% else %}col-12{% endif %}">
     <div class="card border-0 shadow-sm" id="topics">

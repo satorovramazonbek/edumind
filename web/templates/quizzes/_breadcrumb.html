@@ -1,0 +1,7 @@
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'courses:list' %}">Kurslarim</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'quizzes:list' course.pk %}">Testlar</a></li>
+  {% if quiz %}<li class="breadcrumb-item"><a href="{% url 'quizzes:detail' course.pk quiz.pk %}">{{ quiz.title }}</a></li>{% endif %}
+  {% if crumb %}<li class="breadcrumb-item active">{{ crumb }}</li>{% endif %}
+</ol></nav>
