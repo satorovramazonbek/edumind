@@ -1,0 +1,10 @@
+{% extends "partials/auth_card.html" %}
+{% block title %}Testni o'chirish{% endblock %}
+{% block card %}
+<h1 class="h4 mb-3 text-danger">Testni o'chirish</h1>
+<p>“<strong>{{ quiz.title }}</strong>” testi va unga tegishli barcha urinishlar o'chiriladi.</p>
+<form method="post">{% csrf_token %}
+  <button class="btn btn-danger" type="submit">Ha, o'chirish</button>
+  <a class="btn btn-link" href="{% url 'quizzes:detail' course.pk quiz.pk %}">Bekor qilish</a>
+</form>
+{% endblock %}

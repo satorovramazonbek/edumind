@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Testni tahrirlash{% else %}Yangi test{% endif %}{% endblock %}
+{% block content %}
+{% if object %}{% include "quizzes/_breadcrumb.html" with quiz=object crumb="Tahrirlash" %}{% else %}{% include "quizzes/_breadcrumb.html" with crumb="Yangi test" %}{% endif %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm"><div class="card-body p-4">
+      <h1 class="h4 mb-4">{% if object %}Test sozlamalari{% else %}Yangi test{% endif %}</h1>
+      <form method="post" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% with f=form %}
+        <div class="row">
+          {% for field in f.visible_fields %}
+          <div class="mb-3 {% if field.name in 'time_limit_min max_attempts opens_at closes_at selection_mode scoring' %}col-md-6{% else %}col-12{% endif %}{% if field.field.widget.input_type == 'checkbox' %} form-check ms-2{% endif %}">
+            {% if field.field.widget.input_type == 'checkbox' %}
+              {{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% else %}
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+            {% endif %}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for e in field.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endwith %}
+        <button class="btn btn-primary" type="submit">Saqlash</button>
+        <a class="btn btn-link" href="{% if object %}{% url 'quizzes:detail' course.pk object.pk %}{% else %}{% url 'quizzes:list' course.pk %}{% endif %}">Bekor qilish</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Testlar · {{ course.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'courses:list' %}">Kurslarim</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a></li>
+  <li class="breadcrumb-item active">Testlar</li>
+</ol></nav>
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Testlar</h1>
+  {% if is_owner %}<a class="btn btn-primary" href="{% url 'quizzes:create' course.pk %}"><i class="bi bi-plus-lg"></i> Yangi test</a>{% endif %}
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="list-group list-group-flush">
+    {% for quiz in quizzes %}
+    <a class="list-group-item list-group-item-action py-3" href="{% url 'quizzes:detail' course.pk quiz.pk %}">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+          <div class="fw-semibold">{{ quiz.title }} {% if is_owner %}{% include "quizzes/_badges.html" %}{% endif %}</div>
+          <div class="small text-muted">
+            {% if quiz.is_random %}{{ quiz.question_count }}{% else %}{{ quiz.manual_count }}{% endif %} ta savol ·
+            {% if quiz.time_limit_min %}{{ quiz.time_limit_min }} daqiqa{% else %}vaqt cheklanmagan{% endif %} ·
+            {{ quiz.get_scoring_display }}
+          </div>
+        </div>
+        <div class="small text-muted text-end">
+          {% if quiz.opens_at %}<div>Boshlanadi: {{ quiz.opens_at|date:"d.m.Y H:i" }}</div>{% endif %}
+          {% if quiz.closes_at %}<div>Tugaydi: {{ quiz.closes_at|date:"d.m.Y H:i" }}</div>{% endif %}
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <div class="list-group-item text-muted py-4 text-center">
+      {% if is_owner %}Hali test yo'q.{% else %}Hozircha e'lon qilingan test yo'q.{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
