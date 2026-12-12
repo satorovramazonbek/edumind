@@ -10,4 +10,5 @@ urlpatterns = [
     path("courses/<int:course_pk>/questions/", include("apps.questionbank.urls")),
     path("courses/<int:course_pk>/quizzes/", include("apps.quizzes.urls")),
     path("", include("apps.assessment.urls")),
+    path("", include("apps.reports.urls")),
 ]

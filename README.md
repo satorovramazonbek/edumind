@@ -116,6 +116,12 @@ Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94
 - [x] O'qituvchi qisqa javobli savollarga ballni qo'lda o'zgartiradi (umumiy ball qayta hisoblanadi)
 - [x] (Q) Avtosaqlash: sahifa yangilansa yoki internet uzilsa javoblar yo'qolmaydi (JS + localStorage)
 
+**6. Hisobotlar (`web/apps/reports`)**
+- [x] O'qituvchi paneli: har bir test bo'yicha o'rtacha ball, eng ko'p xato qilingan savollar,
+  topshirmagan talabalar (kurs bo'yicha umumiy jadval va test bo'yicha batafsil)
+- [x] Natijalarni va savollar statistikasini XLSX yoki CSV ga eksport (`edumind_io.write_table`)
+- [ ] (Q) Talaba uchun mavzular kesimidagi natijalar grafigi
+
 ## AI foydalanish
 
 Loyiha skeleti (papka tuzilmasi, Docker, CI) va 1-bosqich kodi (`core`, `accounts`, `courses`,

@@ -17,7 +17,8 @@
 | `questionbank` | Savollar banki sahifalari, `ImportJob` (yuklash → ko'rib chiqish → tasdiqlash), eksport. Mantiq `services.py` da (Facade): `import_questions()`, `create_import_job()`, `export_questions()`; `CourseQuestionImporter` — `edumind_io.BaseImporter` ning davomi (Template Method), filtr — `django-filter` |
 | `quizzes` | Kurs ichida testlarni boshqarish — `django-quizkit` ustidagi yupqa qatlam (ruxsatlar, formalar, shablonlar) |
 | `assessment` | Test topshirish: boshlash, avtosaqlash, topshirish, natija, o'qituvchi bahosi. Mantiq `services.py` da (Facade): `start_attempt()`, `save_answers()`, `submit_attempt()`, `finalize_expired()`, `set_manual_score()`, `build_result()`; baholashni `quizkit.services.grade_attempt` (Strategy) bajaradi. `quizzes` sahifasiga `{% quiz_attempt_panel %}` tegi orqali ulanadi |
-| `notifications`, `reports` | keyingi bosqichlarda |
+| `reports` | O'qituvchi hisobotlari: `quiz_report()` (eng yaxshi urinish bo'yicha o'rtacha ball, eng ko'p xato qilingan savollar, topshirmagan talabalar), `course_report()`, `export_quiz_report()` — jadval `edumind_io.write_table()` orqali XLSX/CSV ga yoziladi |
+| `notifications` | keyingi bosqichda |
 
 ## django-quizkit ichida
 
