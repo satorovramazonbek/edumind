@@ -108,6 +108,14 @@ Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94
 - [x] E'lon qilishdan oldin tekshiruv va o'qituvchi uchun "ko'rib chiqish" sahifasi
 - [ ] (Q) PDF sertifikat
 
+**4. Test topshirish (`web/apps/assessment`)**
+- [x] Talaba testni boshlaydi, javoblar saqlanib boradi; vaqt tugaganda test avtomatik topshiriladi
+  (brauzerda taymer + serverda muddat tekshiruvi va `close_expired_attempts` buyrug'i)
+- [x] Natijalar sahifasi: umumiy ball, to'g'ri / noto'g'ri / javobsiz savollar; to'g'ri javoblar va
+  izohlar — o'qituvchi testda ruxsat bersa
+- [x] O'qituvchi qisqa javobli savollarga ballni qo'lda o'zgartiradi (umumiy ball qayta hisoblanadi)
+- [x] (Q) Avtosaqlash: sahifa yangilansa yoki internet uzilsa javoblar yo'qolmaydi (JS + localStorage)
+
 ## AI foydalanish
 
 Loyiha skeleti (papka tuzilmasi, Docker, CI) va 1-bosqich kodi (`core`, `accounts`, `courses`,
