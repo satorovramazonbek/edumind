@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Natijalar · {{ quiz.title }}{% endblock %}
+{% block content %}
+{% include "quizzes/_breadcrumb.html" with crumb="Natijalar" %}
+<h1 class="h3 mb-3">Natijalar: {{ quiz.title }}</h1>
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="small text-muted"><tr><th class="ps-3">Talaba</th><th>Boshlangan</th><th>Holat</th><th>Ball</th><th></th></tr></thead>
+      <tbody>
+        {% for attempt in attempts %}
+        <tr>
+          <td class="ps-3">{{ attempt.user.get_full_name|default:attempt.user.email }}</td>
+          <td class="small">{{ attempt.started_at|date:"d.m.Y H:i" }}</td>
+          <td>{% include "assessment/_status_badge.html" %}
+            {% if attempt.needs_review %}<span class="badge text-bg-info" title="Avtomatik 0 ball olgan qisqa javoblar">{{ attempt.needs_review }} ta qisqa javobni ko'ring</span>{% endif %}</td>
+          <td>{% if attempt.score is not None %}{{ attempt.score|floatformat:"-2" }} / {{ attempt.max_score|floatformat:"-2" }}{% else %}—{% endif %}</td>
+          <td class="text-end pe-3"><a class="btn btn-sm btn-outline-primary" href="{% url 'assessment:result' attempt.pk %}">Ko'rish</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted text-center py-4">Hali hech kim testni topshirmagan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

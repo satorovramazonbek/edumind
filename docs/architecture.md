@@ -16,7 +16,8 @@
 | `courses` | `Course` (taklif kodi, talabalar M2M), `Topic` |
 | `questionbank` | Savollar banki sahifalari, `ImportJob` (yuklash → ko'rib chiqish → tasdiqlash), eksport. Mantiq `services.py` da (Facade): `import_questions()`, `create_import_job()`, `export_questions()`; `CourseQuestionImporter` — `edumind_io.BaseImporter` ning davomi (Template Method), filtr — `django-filter` |
 | `quizzes` | Kurs ichida testlarni boshqarish — `django-quizkit` ustidagi yupqa qatlam (ruxsatlar, formalar, shablonlar) |
-| `assessment`, `notifications`, `reports` | keyingi bosqichlarda |
+| `assessment` | Test topshirish: boshlash, avtosaqlash, topshirish, natija, o'qituvchi bahosi. Mantiq `services.py` da (Facade): `start_attempt()`, `save_answers()`, `submit_attempt()`, `finalize_expired()`, `set_manual_score()`, `build_result()`; baholashni `quizkit.services.grade_attempt` (Strategy) bajaradi. `quizzes` sahifasiga `{% quiz_attempt_panel %}` tegi orqali ulanadi |
+| `notifications`, `reports` | keyingi bosqichlarda |
 
 ## django-quizkit ichida
 
@@ -58,3 +59,27 @@ sequenceDiagram
     IO->>S: save() — bulk_create
     S->>DB: Question + Choice
 ```
+
+## Test topshirish
+
+```mermaid
+stateDiagram-v2
+    [*] --> in_progress: start_attempt()\nsavollar va variantlar tartibi muzlatiladi
+    in_progress --> in_progress: save_answers()\n(avtosaqlash, "Saqlash")
+    in_progress --> submitted: submit_attempt()
+    in_progress --> expired: vaqt tugadi\nfinalize_expired()
+    submitted --> submitted: set_manual_score()
+    expired --> expired: set_manual_score()
+```
+
+- **Muddat** = `started_at + time_limit_min` va test `closes_at` dan eng ertasi. Server muddatni har
+  so'rovda o'zi tekshiradi (`QUIZKIT["GRACE_PERIOD_SECONDS"]` imtiyoz bilan), brauzer taymeri faqat
+  qulaylik uchun. Muddat o'tgan urinish keyingi murojaatda (talaba, o'qituvchi sahifasi yoki
+  `python manage.py close_expired_attempts`) saqlangan javoblar bilan `expired` holatida baholanadi.
+- **Javoblar yo'qolmasligi**: `static/js/attempt.js` har o'zgarishni `localStorage` ga yozadi va
+  `POST /attempts/<id>/autosave/` ga yuboradi. Server saqlamaguncha yozuv "sinxronlanmagan" bo'lib
+  qoladi — sahifa yangilansa yoki internet qaytsa javoblar tiklanib, qayta yuboriladi.
+- **Sizib chiqmaslik**: test yechish sahifasida `is_correct`, qisqa javob matni va izohlar
+  yuborilmaydi (testlar bilan tekshiriladi). Variant qiymati — faqat ID.
+- **Ruxsatlar**: talaba — `quizkit.add_attempt` + kurs a'zosi + faqat o'z urinishi; o'qituvchi —
+  `quizkit.view_attempt` / `quizkit.change_answer` + kurs egasi.

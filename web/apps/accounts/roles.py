@@ -21,6 +21,9 @@ QUIZKIT_MANAGE = [
     for action in ("view", "add", "change", "delete")
 ]
 
+# Natijalarni ko'rish va qisqa javobga qo'lda ball qo'yish
+QUIZKIT_GRADE = ["quizkit.view_attempt", "quizkit.view_answer", "quizkit.change_answer"]
+
 # "app_label.codename" ko'rinishida
 ROLE_PERMISSIONS: dict[str, list[str]] = {
     Role.ADMIN: [
@@ -35,6 +38,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.change_topic",
         "courses.delete_topic",
         *QUIZKIT_MANAGE,
+        *QUIZKIT_GRADE,
         "questionbank.view_importjob",
         "questionbank.add_importjob",
     ],
@@ -48,6 +52,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.change_topic",
         "courses.delete_topic",
         *QUIZKIT_MANAGE,
+        *QUIZKIT_GRADE,
         "questionbank.view_importjob",
         "questionbank.add_importjob",
     ],
@@ -56,6 +61,8 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "courses.view_topic",
         "courses.join_course",
         "quizkit.view_quiz",
+        "quizkit.add_attempt",
+        "quizkit.view_attempt",
     ],
 }
 
