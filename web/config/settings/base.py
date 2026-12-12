@@ -32,6 +32,7 @@ LOCAL_APPS = [
     "apps.courses",
     "apps.questionbank",
     "apps.quizzes",
+    "apps.assessment",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 

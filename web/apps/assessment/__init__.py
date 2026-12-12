@@ -1,1 +1,1 @@
-"""assessment ilovasi — keyingi bosqichlarda to'ldiriladi."""
+"""assessment ilovasi — talaba testni topshiradi, natijani ko'radi; o'qituvchi baholaydi."""
