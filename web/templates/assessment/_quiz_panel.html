@@ -1,0 +1,36 @@
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Testni topshirish</div>
+  <div class="card-body">
+    {% if active %}
+      <p class="mb-2">Sizda tugallanmagan urinish bor{% if remaining_min is not None %} — qolgan vaqt: <strong>~{{ remaining_min }} daqiqa</strong>{% endif %}.</p>
+      <a class="btn btn-primary" href="{% url 'assessment:take' active.pk %}"><i class="bi bi-play-fill"></i> Davom ettirish</a>
+    {% elif block_reason %}
+      <div class="alert alert-secondary mb-0">{{ block_reason }}</div>
+    {% elif can_start %}
+      <form method="post" action="{% url 'assessment:start' course.pk quiz.pk %}">{% csrf_token %}
+        <p class="small text-muted mb-2">
+          {% if quiz.time_limit_min %}Boshlagandan keyin {{ quiz.time_limit_min }} daqiqa vaqtingiz bo'ladi; vaqt tugaganda test avtomatik topshiriladi.{% else %}Vaqt cheklanmagan.{% endif %}
+          {% if attempts_left is not None %}Qolgan urinishlar: {{ attempts_left }}.{% endif %}
+        </p>
+        <button class="btn btn-success"><i class="bi bi-play-fill"></i> Testni boshlash</button>
+      </form>
+    {% endif %}
+  </div>
+  {% if finished %}
+  <div class="table-responsive border-top">
+    <table class="table table-sm mb-0 align-middle">
+      <thead class="small text-muted"><tr><th class="ps-3">Urinish</th><th>Holat</th><th>Ball</th><th></th></tr></thead>
+      <tbody>
+        {% for attempt in finished %}
+        <tr>
+          <td class="ps-3">{{ attempt.started_at|date:"d.m.Y H:i" }}</td>
+          <td>{% include "assessment/_status_badge.html" %}</td>
+          <td>{{ attempt.score|floatformat:"-2" }} / {{ attempt.max_score|floatformat:"-2" }}</td>
+          <td class="text-end pe-3"><a class="btn btn-sm btn-outline-primary" href="{% url 'assessment:result' attempt.pk %}">Natija</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>

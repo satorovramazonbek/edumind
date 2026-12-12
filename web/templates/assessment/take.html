@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="attempt-header sticky-top bg-body-tertiary py-2 mb-3 border-bottom">
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <div>
+      <h1 class="h4 mb-0">{{ quiz.title }}</h1>
+      <div class="small text-muted"><span id="answered-count">{{ answered }}</span> / {{ items|length }} ta savolga javob berildi · <span id="save-status" class="text-muted"></span></div>
+    </div>
+    {% if remaining is not None %}
+    <div id="timer" class="badge fs-6 text-bg-primary" role="timer" aria-live="off" title="Qolgan vaqt"><i class="bi bi-clock"></i> <span id="timer-value">—</span></div>
+    {% endif %}
+  </div>
+</div>
+
+<form id="attempt-form" method="post" action="{% url 'assessment:take' attempt.pk %}"
+      data-attempt="{{ attempt.pk }}"
+      data-autosave-url="{% url 'assessment:autosave' attempt.pk %}"
+      data-submit-url="{% url 'assessment:submit' attempt.pk %}"
+      {% if remaining is not None %}data-remaining="{{ remaining }}"{% endif %}>
+  {% csrf_token %}
+  {% for item in items %}
+  {% with q=item.question %}
+  <fieldset class="card border-0 shadow-sm mb-3 question-card" id="q-{{ item.number }}" data-question="{{ q.pk }}">
+    <div class="card-body">
+      <legend class="fs-6 d-flex justify-content-between gap-2">
+        <span class="fw-semibold">{{ item.number }}. {{ q.text|linebreaksbr }}</span>
+        <span class="badge text-bg-light border align-self-start">{{ q.points|floatformat:"-2" }} ball</span>
+      </legend>
+      {% if q.is_short %}
+        <input type="text" class="form-control" name="{{ item.field_name }}" value="{{ item.text_answer }}" maxlength="500" autocomplete="off" placeholder="Javobingizni yozing">
+      {% else %}
+        {% if q.type == "multiple" %}<div class="small text-muted mb-2">Bir nechta to'g'ri javob bo'lishi mumkin.</div>{% endif %}
+        {% for choice in item.choices %}
+        <div class="form-check py-1">
+          <input class="form-check-input" type="{% if q.type == 'multiple' %}checkbox{% else %}radio{% endif %}"
+                 name="{{ item.field_name }}" value="{{ choice.pk }}" id="c-{{ choice.pk }}"
+                 {% if choice.pk in item.selected_ids %}checked{% endif %}>
+          <label class="form-check-label" for="c-{{ choice.pk }}">{{ choice.text }}</label>
+        </div>
+        {% endfor %}
+        {% if q.type != "multiple" %}<button type="button" class="btn btn-link btn-sm px-0 clear-choice">Tanlovni bekor qilish</button>{% endif %}
+      {% endif %}
+    </div>
+  </fieldset>
+  {% endwith %}
+  {% endfor %}
+
+  <div class="d-flex flex-wrap gap-2 justify-content-end mb-5">
+    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-save"></i> Saqlash</button>
+    <button type="submit" id="submit-btn" class="btn btn-success" formaction="{% url 'assessment:submit' attempt.pk %}"><i class="bi bi-send"></i> Topshirish</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/attempt.js' %}" defer></script>{% endblock %}

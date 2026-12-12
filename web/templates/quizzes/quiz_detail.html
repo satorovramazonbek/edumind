@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load assessment_tags %}
 {% block title %}{{ quiz.title }}{% endblock %}
 {% block content %}
 {% include "quizzes/_breadcrumb.html" with quiz=None crumb=quiz.title %}
@@ -10,6 +11,7 @@
   </div>
   {% if is_owner %}
   <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'assessment:quiz_attempts' course.pk quiz.pk %}"><i class="bi bi-clipboard-data"></i> Natijalar</a>
     <a class="btn btn-outline-secondary" href="{% url 'quizzes:preview' course.pk quiz.pk %}"><i class="bi bi-eye"></i> Ko'rib chiqish</a>
     <a class="btn btn-outline-secondary" href="{% url 'quizzes:update' course.pk quiz.pk %}"><i class="bi bi-gear"></i> Sozlamalar</a>
     <form method="post" action="{% url 'quizzes:publish' course.pk quiz.pk %}">{% csrf_token %}
@@ -105,6 +107,8 @@
     </div>
     {% endif %}
   </div>
+  {% else %}
+  <div class="col-lg-8">{% quiz_attempt_panel quiz %}</div>
   {% endif %}
 </div>
 {% endblock %}

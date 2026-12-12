@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Natija · {{ quiz.title }}{% endblock %}
+{% block content %}
+{% if course %}{% include "quizzes/_breadcrumb.html" with crumb="Natija" %}{% endif %}
+{% with attempt=result.attempt %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between gap-3">
+      <div>
+        <h1 class="h4 mb-1">{{ quiz.title }}</h1>
+        <div class="small text-muted">
+          {% if teacher_view %}<i class="bi bi-person"></i> {{ attempt.user.get_full_name|default:attempt.user.email }} · {% endif %}
+          {{ attempt.started_at|date:"d.m.Y H:i" }}{% if attempt.finished_at %} – {{ attempt.finished_at|date:"H:i" }}{% endif %}
+          · {% include "assessment/_status_badge.html" %}
+        </div>
+      </div>
+      <div class="text-end">
+        <div class="display-6 fw-semibold">{{ attempt.score|default:0|floatformat:"-2" }} <span class="fs-5 text-muted">/ {{ attempt.max_score|floatformat:"-2" }}</span></div>
+        <div class="small text-muted">{{ result.percent }}% · {{ quiz.get_scoring_display }}</div>
+      </div>
+    </div>
+    <div class="progress mt-3" role="progressbar" aria-label="Natija" aria-valuenow="{{ result.percent }}" aria-valuemin="0" aria-valuemax="100" style="height:.5rem">
+      <div class="progress-bar bg-success" style="width: {{ result.percent }}%"></div>
+    </div>
+    <div class="d-flex flex-wrap gap-3 mt-3 small">
+      <span><i class="bi bi-check-circle-fill text-success"></i> To'g'ri: <strong>{{ result.correct_count }}</strong></span>
+      <span><i class="bi bi-x-circle-fill text-danger"></i> Noto'g'ri yoki qisman: <strong>{{ result.wrong_count }}</strong></span>
+      <span><i class="bi bi-dash-circle text-secondary"></i> Javobsiz: <strong>{{ result.unanswered_count }}</strong></span>
+    </div>
+  </div>
+</div>
+
+{% if not teacher_view %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {% if course %}<a class="btn btn-outline-secondary" href="{% url 'quizzes:detail' course.pk quiz.pk %}"><i class="bi bi-arrow-left"></i> Testga qaytish</a>{% endif %}
+  {% if attempts_left is None or attempts_left > 0 %}<span class="align-self-center small text-muted">{% if attempts_left is None %}Qayta urinish mumkin.{% else %}Qolgan urinishlar: {{ attempts_left }}.{% endif %}</span>{% endif %}
+</div>
+{% if not show_key %}<p class="small text-muted">To'g'ri javoblar va izohlarni o'qituvchi ko'rsatishga ruxsat bermagan.</p>{% endif %}
+{% else %}
+<a class="btn btn-outline-secondary mb-4" href="{% url 'assessment:quiz_attempts' course.pk quiz.pk %}"><i class="bi bi-arrow-left"></i> Barcha natijalar</a>
+{% endif %}
+
+{% for row in result.rows %}
+{% with item=row.item q=row.question %}
+<div class="card border-0 shadow-sm mb-3 border-start border-4 {% if row.status == 'correct' %}border-success{% elif row.status == 'partial' %}border-warning{% elif row.status == 'wrong' %}border-danger{% else %}border-secondary{% endif %}" id="{% if item.answer %}answer-{{ item.answer.pk }}{% else %}q-{{ item.number }}{% endif %}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between gap-2">
+      <strong>{{ item.number }}. {{ q.text|linebreaksbr }}</strong>
+      <span class="text-nowrap">
+        {% if row.overridden %}<span class="badge text-bg-info" title="O'qituvchi qo'ygan ball">qo'lda</span>{% endif %}
+        <span class="badge {% if row.status == 'correct' %}text-bg-success{% elif row.status == 'partial' %}text-bg-warning{% elif row.status == 'wrong' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ row.score|floatformat:"-2" }} / {{ row.points|floatformat:"-2" }}</span>
+      </span>
+    </div>
+    <div class="small text-muted mb-2">{{ q.get_type_display }}{% if row.status == 'unanswered' %} · javob berilmagan{% endif %}</div>
+
+    {% if q.is_short %}
+      <div>Javob: {% if item.text_answer %}<code>{{ item.text_answer }}</code>{% else %}<span class="text-muted">—</span>{% endif %}</div>
+      {% if show_key %}<div class="small">Qabul qilinadigan javob(lar): {% for c in item.choices %}<code>{{ c.text }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+      {% if can_grade and item.answer %}
+      <form method="post" action="{% url 'assessment:manual_score' attempt.pk item.answer.pk %}" class="row g-2 align-items-center mt-2">{% csrf_token %}
+        <div class="col-auto"><label class="col-form-label small" for="score-{{ item.answer.pk }}">Ball (0–{{ row.points|floatformat:"-2" }}):</label></div>
+        <div class="col-auto"><input type="number" step="0.01" min="0" max="{{ row.points|stringformat:'s' }}" class="form-control form-control-sm" style="width:7rem" id="score-{{ item.answer.pk }}" name="score" value="{% if item.answer.manual_override is not None %}{{ item.answer.manual_override|stringformat:'s' }}{% endif %}" placeholder="{{ item.answer.score|floatformat:'-2' }}"></div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary">Saqlash</button></div>
+        {% if row.overridden %}<div class="col-auto form-text">Bo'sh qoldirsangiz avtomatik ball ({{ item.answer.score|floatformat:"-2" }}) qaytadi.</div>{% endif %}
+      </form>
+      {% endif %}
+    {% else %}
+      <ul class="list-unstyled mb-0">
+        {% for c in item.choices %}
+        {% if c.pk in item.selected_ids %}
+          <li class="{% if show_key %}{% if c.is_correct %}text-success{% else %}text-danger{% endif %}{% endif %} fw-semibold">
+            <i class="bi {% if show_key and not c.is_correct %}bi-x-square-fill{% else %}bi-check-square-fill{% endif %}"></i> {{ c.text }} <span class="small fw-normal text-muted">(sizning tanlovingiz)</span>
+          </li>
+        {% else %}
+          <li class="{% if show_key and c.is_correct %}text-success{% endif %}"><i class="bi {% if show_key and c.is_correct %}bi-check-circle{% else %}bi-square{% endif %}"></i> {{ c.text }}</li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if show_key and q.explanation %}<div class="small mt-2 text-muted"><i class="bi bi-info-circle"></i> {{ q.explanation|linebreaksbr }}</div>{% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endfor %}
+{% endwith %}
+{% endblock %}
