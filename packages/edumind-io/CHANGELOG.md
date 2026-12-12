@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), versiyalash: [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-12-12
+### Added
+- `edumind_io.tables`: istalgan jadvalni (masalan, test natijalarini) XLSX yoki CSV ga yozish —
+  `Table`, `write_table()`, `get_table_writer()` (Factory), `TableWriter` (Strategy),
+  `@register_table_writer`. XLSX'da sonlar va sanalar o'z turida, CSV — UTF-8 BOM bilan.
+
 ## [0.2.0] - 2026-12-10
 ### Added
 - Format adapterlari (Adapter pattern): `XlsxFormat`, `CsvFormat`, `AikenFormat`; umumiy
