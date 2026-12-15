@@ -208,3 +208,15 @@ class TestViews:
         assert client.get(self.url("quiz", quiz)).status_code == 403
         assert client.get(self.url("export", quiz)).status_code == 403
         assert client.get(reverse("reports:course", args=[course.pk])).status_code == 403
+
+
+def test_percent_is_the_same_in_result_and_report(quiz, student):
+    """Talaba natijasi va o'qituvchi hisobotidagi foiz bir xil yaxlitlanadi."""
+    attempt = Attempt(quiz=quiz, user=student, score=Decimal("2.5"), max_score=Decimal("4"))
+    result = assessment.AttemptResult(attempt, [])
+    row = services.StudentRow(student, best=attempt)
+    assert result.percent == row.percent == 63
+
+
+def test_error_rate_rounds_half_up(questions):
+    assert services.QuestionStat(questions[0], asked=8, correct=3).error_rate == 63  # 62,5

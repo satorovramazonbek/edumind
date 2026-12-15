@@ -21,6 +21,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.core.utils import percent
 from quizkit.conf import quizkit_settings
 from quizkit.models import Answer, Attempt, Choice, Question, QuestionType, Quiz
 from quizkit.selectors import InsufficientQuestionsError
@@ -461,9 +462,7 @@ class AttemptResult:
 
     @property
     def percent(self) -> int:
-        if not self.attempt.max_score:
-            return 0
-        return round(100 * (self.attempt.score or 0) / self.attempt.max_score)
+        return percent(self.attempt.score, self.attempt.max_score) or 0
 
 
 def build_result(attempt: Attempt) -> AttemptResult:

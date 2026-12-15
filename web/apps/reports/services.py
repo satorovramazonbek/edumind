@@ -21,6 +21,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.assessment.services import finalize_expired
+from apps.core.utils import percent
 from apps.courses.models import Course
 from edumind_io import Table, get_table_writer, write_table
 from quizkit.models import Attempt, Question, Quiz
@@ -28,13 +29,6 @@ from quizkit.models import Attempt, Question, Quiz
 FINISHED = (Attempt.Status.SUBMITTED, Attempt.Status.EXPIRED)
 EXPORT_FORMATS = ("xlsx", "csv")
 EXPORT_KINDS = ("results", "questions")
-
-
-def _percent(score, max_score) -> int | None:
-    if score is None or not max_score:
-        return None
-    value = Decimal(100) * Decimal(score) / Decimal(max_score)
-    return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def _avg(values: list[Decimal]) -> Decimal | None:
@@ -77,7 +71,7 @@ class StudentRow:
 
     @property
     def percent(self) -> int | None:
-        return _percent(self.best.score, self.best.max_score) if self.best else None
+        return percent(self.best.score, self.best.max_score) if self.best else None
 
 
 @dataclass
@@ -94,7 +88,7 @@ class QuestionStat:
 
     @property
     def error_rate(self) -> int:
-        return round(100 * self.wrong / self.asked) if self.asked else 0
+        return percent(self.wrong, self.asked) or 0
 
 
 @dataclass
@@ -126,7 +120,7 @@ class QuizReport:
         ]
         if not ratios:
             return None
-        return _percent(sum(ratios, Decimal(0)), len(ratios))
+        return percent(sum(ratios, Decimal(0)), len(ratios))
 
     @property
     def average_max_score(self) -> Decimal | None:
