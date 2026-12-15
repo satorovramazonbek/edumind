@@ -34,6 +34,10 @@ class AssessmentError(Exception):
     """Foydalanuvchiga ko'rsatiladigan xato (sababi o'zbek tilida)."""
 
 
+class InvalidAnswerError(AssessmentError):
+    """Javob savolga mos emas (begona savol/variant yoki noto'g'ri javob turi)."""
+
+
 class AttemptClosedError(AssessmentError):
     """Urinish topshirilgan yoki vaqti tugagan — javob qabul qilinmaydi."""
 
@@ -265,11 +269,12 @@ def _closed_reason(attempt: Attempt, now: datetime | None) -> str | None:
     return None
 
 
-def _store_answers(attempt: Attempt, data) -> int:
-    items = attempt_items(attempt)
+def _store_answers(
+    attempt: Attempt, items: list[AttemptItem], answers: dict[int, SubmittedAnswer]
+) -> int:
     existing = {item.question.pk: item.answer for item in items if item.answer}
     changed = 0
-    for qid, submitted in parse_answers(data, items).items():
+    for qid, submitted in answers.items():
         answer = existing.get(qid)
         if answer is None:
             if submitted.is_empty:
@@ -295,7 +300,45 @@ def save_answers(attempt: Attempt, data, now: datetime | None = None) -> int:
         attempt = _lock(attempt)
         reason = _closed_reason(attempt, now)
         if reason is None:
-            return _store_answers(attempt, data)
+            items = attempt_items(attempt)
+            return _store_answers(attempt, items, parse_answers(data, items))
+    raise AttemptClosedError(attempt, reason)
+
+
+def _check_answer(item: AttemptItem | None, submitted: SubmittedAnswer) -> None:
+    if item is None:
+        raise InvalidAnswerError("Savol bu urinishga tegishli emas.")
+    question = item.question
+    prefix = f"{item.number}-savol: "
+    if question.is_short:
+        if submitted.choice_ids:
+            raise InvalidAnswerError(prefix + "qisqa javobli savolda variant tanlanmaydi.")
+        return
+    if submitted.text:
+        raise InvalidAnswerError(prefix + "bu savolga matnli javob berilmaydi.")
+    if not set(submitted.choice_ids) <= {c.pk for c in item.choices}:
+        raise InvalidAnswerError(prefix + "variant bu savolga tegishli emas.")
+    if question.type in SINGLE_CHOICE_TYPES and len(set(submitted.choice_ids)) > 1:
+        raise InvalidAnswerError(prefix + "faqat bitta variant tanlash mumkin.")
+
+
+def update_answers(
+    attempt: Attempt, answers: dict[int, SubmittedAnswer], now: datetime | None = None
+) -> int:
+    """Faqat berilgan savollar javobini yangilaydi (REST API uchun), qolganlari o'zgarmaydi.
+
+    Formadan farqli ravishda noto'g'ri ID'lar jim tashlab ketilmaydi: bitta javob xato bo'lsa
+    ``InvalidAnswerError`` ko'tariladi va hech narsa saqlanmaydi.
+    """
+    with transaction.atomic():
+        attempt = _lock(attempt)
+        reason = _closed_reason(attempt, now)
+        if reason is None:
+            items = attempt_items(attempt)
+            by_id = {item.question.pk: item for item in items}
+            for qid, submitted in answers.items():
+                _check_answer(by_id.get(qid), submitted)
+            return _store_answers(attempt, items, answers)
     raise AttemptClosedError(attempt, reason)
 
 
@@ -309,7 +352,8 @@ def submit_attempt(attempt: Attempt, data=None, now: datetime | None = None) -> 
         reason = _closed_reason(attempt, now)
         if reason is None:
             if data is not None:
-                _store_answers(attempt, data)
+                items = attempt_items(attempt)
+                _store_answers(attempt, items, parse_answers(data, items))
             now = now or timezone.now()
             deadline = attempt_deadline(attempt)
             if deadline and now >= deadline:
