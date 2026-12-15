@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), versiyalash: [SemVer](https://semver.org/).
 
+## [0.4.0] - 2026-12-15
+### Added
+- `GiftFormat` — Moodle GIFT formatini o'qish va yozish: to'rt savol turi, mavzu (`$CATEGORY`), izoh,
+  `[html]` matn, maxsus belgilar. Esse, raqamli, moslashtirish va rasmli savollar xato qator bo'ladi.
+- `detect_format()` — `.txt` fayl Aiken yoki GIFT ekanini mazmunidan aniqlaydi; `convert()` va CLI
+  ham shundan foydalanadi. Yangi format uchun `FormatAdapter.sniff()` ilmog'i.
+
 ## [0.3.0] - 2026-12-12
 ### Added
 - `edumind_io.tables`: istalgan jadvalni (masalan, test natijalarini) XLSX yoki CSV ga yozish —

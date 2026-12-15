@@ -1,0 +1,22 @@
+// Moodle GIFT namunasi
+
+$CATEGORY: $course$/top/Geografiya
+
+::Poytaxt:: O'zbekiston poytaxti qaysi shahar? {
+	~Samarqand
+	=Toshkent
+	~Buxoro
+	####1930 yildan beri
+}
+
+$CATEGORY: Matematika
+Qaysilari juft son? {~%50%2 ~%-100%3 ~%50%4}
+
+// izoh savollar orasida
+
+Uchburchak burchaklari yig'indisi 360 daraja {FALSE}
+
+
+2 + 2 * 2 \= ? {=6 =olti}
+
+Python'da funksiya {=def ~func ~lambda} kalit so'zi bilan e'lon qilinadi.
