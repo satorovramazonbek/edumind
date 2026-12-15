@@ -1,5 +1,6 @@
 """EduMind umumiy sozlamalari. Maxfiy qiymatlar faqat .env orqali."""
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -24,6 +25,8 @@ DJANGO_APPS = [
 ]
 THIRD_PARTY_APPS = [
     "django_filters",
+    "rest_framework",
+    "drf_spectacular",
     "quizkit",
 ]
 LOCAL_APPS = [
@@ -34,6 +37,7 @@ LOCAL_APPS = [
     "apps.quizzes",
     "apps.assessment",
     "apps.reports",
+    "apps.api",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -104,4 +108,43 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 
 QUIZKIT = {
     "TOPIC_MODEL": "courses.Topic",
+}
+
+# ---------- REST API ----------
+
+REST_FRAMEWORK = {
+    # JWT birinchi: autentifikatsiyasiz so'rovga 401 + WWW-Authenticate qaytadi
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PAGINATION_CLASS": "apps.api.pagination.DefaultPagination",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_RATES": {
+        "login": env("API_LOGIN_RATE", default="10/min"),
+        "import": env("API_IMPORT_RATE", default="20/hour"),
+    },
+    # X-Forwarded-For'ga ishonilmaydi, aks holda login cheklovini soxta IP bilan aylanib
+    # o'tish mumkin. Ilova teskari proksi ortida bo'lsa, proksilar soni beriladi.
+    "NUM_PROXIES": env.int("API_NUM_PROXIES", default=0),
+    # ?format= eksport fayli formati uchun ishlatiladi
+    "URL_FORMAT_OVERRIDE": None,
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "EduMind API",
+    "DESCRIPTION": "Kurslar, savollar banki, testlar va hisobotlar uchun REST API.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "AttemptStatusEnum": "quizkit.models.Attempt.Status",
+        "ImportJobStatusEnum": "apps.questionbank.models.ImportJob.Status",
+    },
 }
