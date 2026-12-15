@@ -11,8 +11,10 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.views import View
+from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
 from apps.core.mixins import CourseMemberRequiredMixin, CourseOwnerRequiredMixin
@@ -92,6 +94,8 @@ class StartAttemptView(QuizObjectMixin, CourseMemberRequiredMixin, PermissionReq
         return redirect("assessment:take", attempt.pk)
 
 
+# Keshlanmaydi: topshirilgandan keyin "Orqaga" bosilsa, eski savollar emas, natija ochiladi
+@method_decorator(never_cache, name="dispatch")
 class TakeAttemptView(AttemptMixin, TemplateView):
     template_name = "assessment/take.html"
 
