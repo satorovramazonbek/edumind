@@ -118,8 +118,8 @@ Savollardan tashqari istalgan jadvalni (masalan, test natijalarini) yozish mumki
 from edumind_io import Table, write_table
 
 table = Table("Natijalar", ["Talaba", "Ball"], [["Ali", 8.5], ["Vali", 6]])
-write_table(table, "natijalar.xlsx")      # format kengaytmadan aniqlanadi
-write_table(table, buffer, fmt="csv")     # oqimga yozishda format ko'rsatiladi
+write_table(table, "natijalar.xlsx")  # format kengaytmadan aniqlanadi
+write_table(table, buffer, fmt="csv")  # oqimga yozishda format ko'rsatiladi
 ```
 
 XLSX'da sonlar va sanalar o'z turida saqlanadi, CSV UTF-8 BOM bilan yoziladi (Excel o'zbekcha
