@@ -18,6 +18,7 @@
 | `quizzes` | Kurs ichida testlarni boshqarish — `django-quizkit` ustidagi yupqa qatlam (ruxsatlar, formalar, shablonlar) |
 | `assessment` | Test topshirish: boshlash, avtosaqlash, topshirish, natija, o'qituvchi bahosi. Mantiq `services.py` da (Facade): `start_attempt()`, `save_answers()`, `submit_attempt()`, `finalize_expired()`, `set_manual_score()`, `build_result()`; baholashni `quizkit.services.grade_attempt` (Strategy) bajaradi. `quizzes` sahifasiga `{% quiz_attempt_panel %}` tegi orqali ulanadi |
 | `reports` | O'qituvchi hisobotlari: `quiz_report()` (eng yaxshi urinish bo'yicha o'rtacha ball, eng ko'p xato qilingan savollar, topshirmagan talabalar), `course_report()`, `export_quiz_report()` — jadval `edumind_io.write_table()` orqali XLSX/CSV ga yoziladi |
+| `api` | REST API (`/api/v1/`, DRF + JWT + drf-spectacular). Yangi mantiq yo'q: view'lar `questionbank`, `assessment`, `reports` servislarini chaqiradi |
 | `notifications` | keyingi bosqichda |
 
 ## django-quizkit ichida
@@ -84,3 +85,17 @@ stateDiagram-v2
   yuborilmaydi (testlar bilan tekshiriladi). Variant qiymati — faqat ID.
 - **Ruxsatlar**: talaba — `quizkit.add_attempt` + kurs a'zosi + faqat o'z urinishi; o'qituvchi —
   `quizkit.view_attempt` / `quizkit.change_answer` + kurs egasi.
+
+## REST API
+
+- **Autentifikatsiya**: JWT (`simplejwt`) yoki sessiya (CSRF bilan). Tokensiz so'rov — 401.
+- **Ruxsatlar** (`api/permissions.py`) — saytdagi kabi ikki daraja: `HasModelPermissions` (rol guruhi
+  ruxsati) va `IsCourseOwner` / `IsCourseMember` / `IsAttemptOwner` (obyekt).
+- **Xatolar** (`api/exceptions.py`): noto'g'ri ma'lumot — 400; holat to'g'ri kelmasa (vaqt tugagan,
+  urinishlar soni tugagan, import allaqachon yakunlangan) — 409; e'lon qilinmagan test talabaga — 404.
+- **Javoblarni saqlash**: sayt formasi har doim to'liq yuboriladi (`save_answers`), API esa faqat
+  o'zgargan savollarni yuboradi (`update_answers`); bitta javob xato bo'lsa hech biri saqlanmaydi.
+- **Sizib chiqmaslik**: talaba uchun alohida serializer'lar (`AttemptQuestionSerializer`), ularda
+  `is_correct` maydoni umuman yo'q, qisqa javobli savolda `choices` bo'sh.
+- **Throttling**: login va import. Hisoblagich Django keshida, standart `LocMemCache` har bir server
+  jarayoni uchun alohida — bir nechta worker bilan ishlaganda umumiy kesh (Redis) kerak.
