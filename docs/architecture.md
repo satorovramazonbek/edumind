@@ -81,6 +81,9 @@ stateDiagram-v2
 - **Javoblar yo'qolmasligi**: `static/js/attempt.js` har o'zgarishni `localStorage` ga yozadi va
   `POST /attempts/<id>/autosave/` ga yuboradi. Server saqlamaguncha yozuv "sinxronlanmagan" bo'lib
   qoladi — sahifa yangilansa yoki internet qaytsa javoblar tiklanib, qayta yuboriladi.
+  Saqlangani faqat serverning `{"ok": true}` javobi bilan tasdiqlanadi (sessiya tugasa login sahifasi
+  ham 200 qaytaradi). "Topshirish" avval javoblarni saqlaydi: internet yo'q bo'lsa, talaba sahifada
+  qoladi. Sahifa keshlanmaydi (`never_cache`).
 - **Sizib chiqmaslik**: test yechish sahifasida `is_correct`, qisqa javob matni va izohlar
   yuborilmaydi (testlar bilan tekshiriladi). Variant qiymati — faqat ID.
 - **Ruxsatlar**: talaba — `quizkit.add_attempt` + kurs a'zosi + faqat o'z urinishi; o'qituvchi —

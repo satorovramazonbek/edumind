@@ -4,6 +4,7 @@
  * - Har o'zgarishda javoblar localStorage'ga yoziladi va serverga (avtosaqlash) yuboriladi.
  * - Server saqlamaguncha yozuv "sinxronlanmagan" bo'lib turadi: sahifa yangilansa yoki
  *   internet uzilgan bo'lsa, keyingi ochilishda javoblar tiklanadi va qayta yuboriladi.
+ * - "Topshirish" avval javoblarni saqlaydi; saqlanmasa talaba sahifada qoladi.
  * - Vaqt tugaganda forma avtomatik topshiriladi (server ham muddatni o'zi tekshiradi).
  */
 (function () {
@@ -17,11 +18,13 @@
   const submitUrl = form.dataset.submitUrl;
   const statusEl = document.getElementById("save-status");
   const answeredEl = document.getElementById("answered-count");
-  const csrf = form.querySelector("[name=csrfmiddlewaretoken]").value;
+  const csrfInput = form.querySelector("[name=csrfmiddlewaretoken]");
+  const RETRY_MS = 5000;
   let submitting = false;
   let dirty = false;
   let saveTimer = null;
-  let inFlight = false;
+  let inFlight = null; // davom etayotgan avtosaqlash (Promise)
+  let closed = false; // server urinishni yakunlagan, natija sahifasiga o'tilmoqda
 
   function setStatus(text, cls) {
     if (!statusEl) return;
@@ -80,35 +83,56 @@
 
   // ------------------------------------------------------------ avtosaqlash
 
-  async function save() {
-    if (submitting || inFlight || !dirty) return;
-    inFlight = true;
+  // Sessiya tugab, boshqa oynada qayta kirilganda CSRF token yangilanadi — cookie'dagisi olinadi
+  function refreshCsrf() {
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    if (match) csrfInput.value = decodeURIComponent(match[1]);
+  }
+
+  /* Javoblarni serverga yuboradi. true — saqlandi; false — saqlanmadi (holat matni yozilgan). */
+  async function push() {
+    refreshCsrf();
     dirty = false;
     setStatus("Saqlanmoqda…");
     try {
       const response = await fetch(autosaveUrl, {
         method: "POST",
         body: new FormData(form),
-        headers: { "X-CSRFToken": csrf, "X-Requested-With": "fetch" },
+        headers: { "X-Requested-With": "fetch" },
         credentials: "same-origin",
       });
       const data = await response.json().catch(function () { return {}; });
       if (response.status === 409 && data.redirect) {
+        closed = true;
         localStorage.removeItem(storageKey);
         window.location.href = data.redirect;
-        return;
+        return false;
       }
-      if (!response.ok) throw new Error("HTTP " + response.status);
+      // Sessiya tugasa, server login sahifasiga yo'naltiradi va javob 200 (HTML) bo'ladi:
+      // saqlangani faqat {"ok": true} bilan tasdiqlanadi
+      if (response.redirected) {
+        dirty = true;
+        setStatus("Saqlanmadi — sessiya tugagan. Saytga boshqa oynada qayta kiring, javoblar shu yerda turadi.", "text-danger");
+        return false;
+      }
+      if (!response.ok || data.ok !== true) throw new Error("HTTP " + response.status);
       if (!dirty) store(true);
       setStatus("Saqlandi " + timeNow(), "text-success");
       if (typeof data.remaining === "number") timer.sync(data.remaining);
+      return true;
     } catch (e) {
       dirty = true;
       setStatus("Saqlanmadi — internetni tekshiring. Javoblar brauzerda saqlab turiladi.", "text-danger");
-    } finally {
-      inFlight = false;
-      if (dirty) schedule(5000);
+      return false;
     }
+  }
+
+  async function save() {
+    if (submitting || inFlight || !dirty) return;
+    inFlight = push();
+    await inFlight;
+    inFlight = null;
+    if (dirty && !closed) schedule(RETRY_MS);
   }
 
   function schedule(delay) {
@@ -136,30 +160,58 @@
 
   // ------------------------------------------------------------ topshirish
 
-  form.addEventListener("submit", function (e) {
-    const isSubmit = e.submitter && e.submitter.id === "submit-btn";
-    if (isSubmit && !submitting) {
-      const total = form.querySelectorAll(".question-card").length;
-      const answered = parseInt(answeredEl ? answeredEl.textContent : total, 10);
-      const msg = answered < total
-        ? (total - answered) + " ta savolga javob berilmagan. Baribir topshirasizmi?"
-        : "Testni topshirasizmi? Keyin javoblarni o'zgartirib bo'lmaydi.";
-      if (!window.confirm(msg)) { e.preventDefault(); return; }
-    }
+  /*
+   * Avval javoblar fetch bilan saqlanadi, keyin sahifadan chiqiladi: internet yo'q bo'lsa
+   * talaba shu sahifada qoladi va hech narsa yo'qolmaydi.
+   */
+  async function submitTest() {
     submitting = true;
     clearTimeout(saveTimer);
-    if (isSubmit) localStorage.removeItem(storageKey);
-    else store(true);
-  });
-
-  function autoSubmit() {
-    if (submitting) return;
-    submitting = true;
+    if (inFlight) await inFlight;
+    if (closed) return true;
+    if (!(await push())) {
+      submitting = closed;
+      return closed;
+    }
     localStorage.removeItem(storageKey);
-    setStatus("Vaqt tugadi — test topshirilmoqda…", "text-danger");
     form.action = submitUrl;
     form.submit();
+    return true;
   }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (submitting) return;
+    if (!e.submitter || e.submitter.id !== "submit-btn") {
+      dirty = true;
+      save();
+      return;
+    }
+    const total = form.querySelectorAll(".question-card").length;
+    const answered = parseInt(answeredEl ? answeredEl.textContent : total, 10);
+    const msg = answered < total
+      ? (total - answered) + " ta savolga javob berilmagan. Baribir topshirasizmi?"
+      : "Testni topshirasizmi? Keyin javoblarni o'zgartirib bo'lmaydi.";
+    if (!window.confirm(msg) || submitting) return;
+    if (!(await submitTest())) {
+      setStatus("Test topshirilmadi. " + statusEl.textContent, "text-danger");
+      schedule(RETRY_MS);
+    }
+  });
+
+  // Vaqt tugadi. Internet bo'lmasa, aloqa tiklanguncha qayta uriniladi (server muddatdan keyin
+  // kelgan javobni qabul qilmaydi, saqlanganlari bilan testni o'zi yakunlaydi).
+  async function autoSubmit() {
+    if (closed) return;
+    if (!submitting) { // aks holda "Topshirish" bosilgan, uning natijasi kutiladi
+      if (await submitTest()) return;
+      setStatus("Vaqt tugadi. " + statusEl.textContent, "text-danger");
+    }
+    setTimeout(autoSubmit, RETRY_MS);
+  }
+
+  // "Orqaga" bosilganda brauzer xotirasidagi eski nusxa emas, serverdagi holat ko'rsatiladi
+  window.addEventListener("pageshow", function (e) { if (e.persisted) window.location.reload(); });
 
   // ------------------------------------------------------------ taymer
 

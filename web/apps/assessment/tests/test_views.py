@@ -65,6 +65,11 @@ class TestStart:
 
 
 class TestTake:
+    def test_page_is_not_cached(self, student_client, attempt):
+        """Topshirilgandan keyin "Orqaga" keshdagi savollarni ochmaydi."""
+        resp = student_client.get(reverse("assessment:take", args=[attempt.pk]))
+        assert "no-store" in resp["Cache-Control"]
+
     def test_page_does_not_leak_correct_answers(self, student_client, attempt, questions):
         html = student_client.get(aurl("take", attempt)).content.decode()
         assert "2 + 2 = ?" in html
