@@ -9,7 +9,7 @@ qismlar necha joyda qayta ishlatiladi, kodda qancha takror bor va u nega qolgan.
 
 | Ko'rsatkich | Qiymat |
 |---|---|
-| Ishchi kod (Python, testlar va migratsiyalarsiz, bo'sh qator va izoh qatorlarisiz) | 5481 qator |
+| Ishchi kod (Python, testlar va migratsiyalarsiz, bo'sh qator va izoh qatorlarisiz) | 5482 qator |
 | Shundan qayta ishlatiladigan paketlarda | 1858 qator (34%): `edumind-io` 1041, `django-quizkit` 817 |
 | `django-quizkit` ni ishlatadigan joylar | EduMind'ning 6 ta ilovasi va mustaqil `example_project` |
 | `edumind-io` ni ishlatadigan joylar | `questionbank`, `reports` va buyruq qatori (CLI) |
@@ -89,6 +89,7 @@ modellari yo'q, shablon va baholash usuli loyiha darajasida almashtirilgan.
 | `BootstrapFormMixin` | 4 ta ilovadagi 11 ta forma: `accounts`, `courses`, `questionbank`, `quizzes` |
 | `CourseMemberRequiredMixin` | 3 ta: `courses`, `quizzes`, `assessment` |
 | `TimeStampedModel` | 2 ta: `courses`, `questionbank` |
+| `ExportFile`, `file_response()` | 3 ta: `questionbank`, `reports`, `api` |
 | `percent()` | 2 ta: `assessment`, `reports` |
 | `OwnedModel`, `TeacherRequiredMixin`, `StudentRequiredMixin`, `generate_code()` | 1 ta: `courses` |
 
@@ -144,9 +145,9 @@ Kodni o'qib chiqishda topilgan, nomi yoki tuzilishi biroz farq qiladigan joylar:
 |---|---|
 | `edumind_io.validation.normalize()` va `quizkit.utils.normalize_answer()` | Apostrof va bo'shliqlarni bir xil qiladi. Sabab 3-blokdagi kabi: paketlar mustaqil |
 | `QuestionType`, `Difficulty`: `edumind_io.schema` (`StrEnum`) va `quizkit.models` (`TextChoices`) | Qiymatlari bir xil, shu tufayli DTO va model orasida jadvalsiz o'tkaziladi |
-| `ExportFile`: `questionbank/services.py` va `reports/services.py` | Uchta umumiy maydon. Ikkalasi ham `web` ichida, shuning uchun **birlashtirish mumkin**: `core` ga ko'chiriladi |
+| `ExportFile`: `questionbank/services.py` va `reports/services.py` | **Birlashtirildi**: `core/export.py` da bitta `ExportFile` va `file_response()`. `questionbank` undan meros olib, ikkita maydon qo'shadi |
 | Foiz hisoblash: `assessment` (`AttemptResult.percent`) va `reports` (`_percent()`) | **Tuzatildi.** Yaxlitlash har xil edi: 4 balldan 2,5 ball natija sahifasida 62%, hisobotda 63% chiqardi. Endi ikkalasi `core.utils.percent()` ni chaqiradi |
-| Kurs ro'yxati sanoqlari: `courses/views.py` va `api/views.py` (`courses_with_counts()`) | **Birlashtirish mumkin**: `CourseQuerySet` metodiga ko'chiriladi |
+| Kurs ro'yxati sanoqlari: `courses/views.py` va `api/views.py` | **Birlashtirildi**: `CourseQuerySet.with_counts()`. Sayt ro'yxatida yo'qolgan tartiblash ham shu bilan tuzaldi |
 | Test sanalarini tekshirish: `Quiz.clean()` va `QuizSerializer.validate()` | DRF modelning `clean()` metodini chaqirmaydi, shuning uchun bitta shart takrorlangan |
 | `core/mixins.py` va `api/permissions.py` (kurs egasi va a'zosi) | Django va DRF ruxsat interfeyslari har xil. Qoidaning o'zi bitta joyda: `Course.is_owned_by()`, `Course.is_member()` |
 
@@ -161,5 +162,4 @@ tekshirilmagan.
   ochish 10 qatordan qimmatroq tushardi.
 - Asosiy mantiq (import, test topshirish, baholash, hisobot) bitta servis qatlamida: sayt va API uni
   birga ishlatadi. `web` ichida kichik takrorlar bor, ular yuqorida ko'rsatilgan.
-- Qilinadigan ishlar: `ExportFile` va kurs sanoqlarini birlashtirish,
-  `TimeStampedModel` ni `notifications` da ishlatish.
+- Qilinadigan ish: `TimeStampedModel` ni `notifications` da ishlatish.

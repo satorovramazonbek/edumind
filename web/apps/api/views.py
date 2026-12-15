@@ -18,11 +18,11 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from apps.assessment import services as assessment
+from apps.core.export import file_response
 from apps.courses.forms import JoinCourseForm
 from apps.courses.models import Course
 from apps.questionbank import services as bank
 from apps.questionbank.filters import QuestionFilter
-from apps.questionbank.views import file_response
 from apps.reports import services as reports
 from quizkit.models import Attempt, Question, Quiz
 
@@ -107,17 +107,6 @@ class LoginView(TokenObtainPairView):
 # ---------------------------------------------------------------- Kurslar
 
 
-def courses_with_counts(queryset):
-    return (
-        queryset.select_related("owner")
-        .annotate(
-            student_count=Count("students", distinct=True),
-            topic_count=Count("topics", distinct=True),
-        )
-        .order_by("-created_at", "-id")
-    )
-
-
 class CourseListCreateView(generics.ListCreateAPIView):
     """Foydalanuvchining kurslari; o'qituvchi yangi kurs yaratadi."""
 
@@ -126,7 +115,7 @@ class CourseListCreateView(generics.ListCreateAPIView):
     required_permissions = {"GET": ["courses.view_course"], "POST": ["courses.add_course"]}
 
     def get_queryset(self):
-        return courses_with_counts(Course.objects.for_user(self.request.user))
+        return Course.objects.for_user(self.request.user).with_counts()
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -150,7 +139,7 @@ class JoinCourseView(APIView):
         if not form.is_valid():
             raise ValidationError(form.errors)
         created = form.course.enroll(request.user)
-        course = courses_with_counts(Course.objects.all()).get(pk=form.course.pk)
+        course = Course.objects.with_counts().get(pk=form.course.pk)
         return Response(
             s.CourseSerializer(course, context={"request": request}).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,

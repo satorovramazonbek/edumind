@@ -21,6 +21,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.assessment.services import finalize_expired
+from apps.core.export import ExportFile
 from apps.core.utils import percent
 from apps.courses.models import Course
 from edumind_io import Table, get_table_writer, write_table
@@ -216,13 +217,6 @@ def course_report(course: Course) -> list[CourseQuizSummary]:
 
 
 # ---------------------------------------------------------------- Eksport
-
-
-@dataclass(frozen=True)
-class ExportFile:
-    content: bytes
-    filename: str
-    content_type: str
 
 
 def results_table(report: QuizReport) -> Table:

@@ -2,11 +2,12 @@
 
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.utils.functional import cached_property
 from django.views import View
 from django.views.generic import TemplateView
 
+from apps.core.export import file_response
 from apps.core.mixins import CourseOwnerRequiredMixin
 from apps.courses.models import Course
 from apps.quizzes.views import QuizObjectMixin
@@ -57,6 +58,4 @@ class QuizReportExportView(QuizReportMixin, View):
             export = services.export_quiz_report(self.report, fmt, kind)
         except ValidationError as exc:
             raise Http404(exc.messages[0]) from exc
-        response = HttpResponse(export.content, content_type=export.content_type)
-        response["Content-Disposition"] = f'attachment; filename="{export.filename}"'
-        return response
+        return file_response(export)

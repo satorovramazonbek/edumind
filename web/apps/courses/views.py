@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import Count
 from django.forms import Form
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -40,14 +39,7 @@ class CourseListView(LoginRequiredMixin, ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        return (
-            Course.objects.for_user(self.request.user)
-            .select_related("owner")
-            .annotate(
-                student_count=Count("students", distinct=True),
-                topic_count=Count("topics", distinct=True),
-            )
-        )
+        return Course.objects.for_user(self.request.user).with_counts()
 
 
 class CourseDetailView(CourseQuerysetMixin, CourseMemberRequiredMixin, DetailView):

@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -12,6 +12,7 @@ from django.utils.text import slugify
 from django.views import View
 from django.views.generic import DeleteView, FormView, ListView, TemplateView
 
+from apps.core.export import file_response
 from apps.core.mixins import CourseOwnerRequiredMixin
 from apps.courses.models import Course
 from quizkit.models import Difficulty, Question, QuestionType
@@ -200,12 +201,6 @@ class ImportPreviewView(BankMixin, TemplateView):
 
 
 # ---------- Eksport ----------
-
-
-def file_response(export: services.ExportFile) -> HttpResponse:
-    response = HttpResponse(export.content, content_type=export.content_type)
-    response["Content-Disposition"] = f'attachment; filename="{export.filename}"'
-    return response
 
 
 class ExportView(BankMixin, View):
