@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "edumind-io"
-version = "0.2.0"
+version = "0.3.0"
 description = "Savollarni XLSX, CSV, Aiken va GIFT formatlari o'rtasida import/eksport qiluvchi sof Python kutubxona"
 readme = "README.md"
 requires-python = ">=3.11"

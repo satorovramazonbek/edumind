@@ -1,0 +1,12 @@
+<div class="dropdown">
+  <button class="btn btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-download"></i> Eksport</button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><h6 class="dropdown-header">Talabalar natijalari</h6></li>
+    <li><a class="dropdown-item" href="{% url 'reports:export' course.pk quiz.pk %}?format=xlsx&amp;kind=results">Excel (XLSX)</a></li>
+    <li><a class="dropdown-item" href="{% url 'reports:export' course.pk quiz.pk %}?format=csv&amp;kind=results">CSV</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header">Savollar statistikasi</h6></li>
+    <li><a class="dropdown-item" href="{% url 'reports:export' course.pk quiz.pk %}?format=xlsx&amp;kind=questions">Excel (XLSX)</a></li>
+    <li><a class="dropdown-item" href="{% url 'reports:export' course.pk quiz.pk %}?format=csv&amp;kind=questions">CSV</a></li>
+  </ul>
+</div>

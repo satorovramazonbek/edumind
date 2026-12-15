@@ -20,6 +20,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import QuerySet
 
+from apps.core.export import ExportFile
 from apps.courses.models import Course, Topic
 from edumind_io import (
     BaseImporter,
@@ -260,23 +261,22 @@ def cancel_import_job(job: ImportJob) -> None:
 # ---------- Eksport ----------
 
 
-@dataclass
-class ExportFile:
-    content: bytes
-    filename: str
-    content_type: str
+@dataclass(frozen=True)
+class QuestionExport(ExportFile):
+    """Savollar fayli: nechta savol yozilgani va format qo'llamagani uchun tashlab ketilgani."""
+
     written: int
     skipped: int
 
 
-def export_questions(questions: QuerySet[Question], fmt: str, basename: str) -> ExportFile:
+def export_questions(questions: QuerySet[Question], fmt: str, basename: str) -> QuestionExport:
     """Savollarni faylga yozadi. Aiken qo'llamaydigan savollar ``skipped`` da hisoblanadi."""
     if fmt not in EXPORT_FORMATS:
         raise ValidationError(f"Noma'lum eksport formati: {fmt}")
     dtos = [question_to_dto(q) for q in questions.with_choices().prefetch_related("topic")]
     buffer = io.BytesIO()
     written = get_format(fmt).write(dtos, buffer)
-    return ExportFile(
+    return QuestionExport(
         content=buffer.getvalue(),
         filename=f"{basename}.{EXPORT_EXTENSIONS[fmt]}",
         content_type=CONTENT_TYPES[fmt],
@@ -316,13 +316,13 @@ SAMPLE_QUESTIONS = [
 ]
 
 
-def sample_file(fmt: str) -> ExportFile:
+def sample_file(fmt: str) -> QuestionExport:
     """Import uchun namuna fayl (har bir savol turidan bittadan)."""
     if fmt not in IMPORT_FORMATS:
         raise ValidationError(f"Noma'lum format: {fmt}")
     buffer = io.BytesIO()
     written = get_format(fmt).write(SAMPLE_QUESTIONS, buffer)
-    return ExportFile(
+    return QuestionExport(
         content=buffer.getvalue(),
         filename=f"savollar_namuna.{EXPORT_EXTENSIONS[fmt]}",
         content_type=CONTENT_TYPES[fmt],

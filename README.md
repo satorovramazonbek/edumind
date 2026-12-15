@@ -26,6 +26,8 @@ flowchart LR
 | `web/` | `web/apps/*` | EduMind loyihasi |
 
 Batafsil: [`docs/architecture.md`](docs/architecture.md).
+Qayta foydalanish hisoboti (kutubxonalar, umumiy komponentlar, takroriy kod tahlili):
+[`docs/reuse-report.md`](docs/reuse-report.md).
 
 ## Ishga tushirish (Docker)
 
@@ -59,6 +61,8 @@ python manage.py runserver
 | `DATABASE_URL` | `postgres://user:pass@host:5432/db` (bo'lmasa SQLite) |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `db` konteyneri uchun |
 | `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL` | Email sozlamalari (dev: konsol) |
+| `API_LOGIN_RATE`, `API_IMPORT_RATE` | API so'rovlar cheklovi (standart: `10/min`, `20/hour`) |
+| `API_NUM_PROXIES` | Ilova oldidagi ishonchli proksilar soni (standart: `0`) |
 
 ## Demo foydalanuvchilar
 
@@ -115,6 +119,38 @@ Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94
   izohlar — o'qituvchi testda ruxsat bersa
 - [x] O'qituvchi qisqa javobli savollarga ballni qo'lda o'zgartiradi (umumiy ball qayta hisoblanadi)
 - [x] (Q) Avtosaqlash: sahifa yangilansa yoki internet uzilsa javoblar yo'qolmaydi (JS + localStorage)
+
+**6. Hisobotlar (`web/apps/reports`)**
+- [x] O'qituvchi paneli: har bir test bo'yicha o'rtacha ball, eng ko'p xato qilingan savollar,
+  topshirmagan talabalar (kurs bo'yicha umumiy jadval va test bo'yicha batafsil)
+- [x] Natijalarni va savollar statistikasini XLSX yoki CSV ga eksport (`edumind_io.write_table`)
+- [ ] (Q) Talaba uchun mavzular kesimidagi natijalar grafigi
+
+## REST API (`web/apps/api`)
+
+Swagger: <http://localhost:8000/api/docs/>, OpenAPI sxemasi: `/api/schema/`. Barcha manzillar
+`/api/v1/` ostida; JWT (`Authorization: Bearer <access>`) yoki sayt sessiyasi bilan ishlaydi.
+
+| Metod | Endpoint | Kim uchun |
+|---|---|---|
+| POST | `/auth/token/`, `/auth/token/refresh/` | Hamma |
+| GET, POST | `/courses/` | O'qituvchi, talaba (yaratish — o'qituvchi) |
+| POST | `/courses/join/` | Talaba |
+| GET, POST | `/courses/{id}/questions/` (`q`, `topic`, `difficulty`, `type`) | Kurs egasi |
+| POST | `/courses/{id}/questions/import/` → `/import/{job}/confirm/` | Kurs egasi |
+| GET | `/courses/{id}/questions/export/?format=xlsx` | Kurs egasi |
+| GET, POST | `/courses/{id}/quizzes/` | Kurs a'zolari (yaratish — kurs egasi) |
+| POST | `/quizzes/{id}/attempts/` | Talaba |
+| PATCH | `/attempts/{id}/answers/` | Talaba (o'z urinishi) |
+| POST | `/attempts/{id}/submit/` | Talaba (o'z urinishi) |
+| GET | `/attempts/{id}/result/` | Talaba (o'z urinishi), kurs egasi |
+| GET | `/quizzes/{id}/report/` | Kurs egasi |
+
+```bash
+curl -X POST localhost:8000/api/v1/auth/token/ \
+  -H "Content-Type: application/json" \
+  -d '{"email": "teacher@edumind.uz", "password": "demo12345"}'
+```
 
 ## AI foydalanish
 

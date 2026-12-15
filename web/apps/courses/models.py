@@ -21,6 +21,18 @@ class CourseQuerySet(models.QuerySet):
             return self
         return self.filter(owner=user)
 
+    def with_counts(self):
+        """Ro'yxat uchun: egasi, talabalar va mavzular soni (N+1 so'rovsiz)."""
+        return (
+            self.select_related("owner")
+            .annotate(
+                student_count=models.Count("students", distinct=True),
+                topic_count=models.Count("topics", distinct=True),
+            )
+            # Guruhlash Meta.ordering ni bekor qiladi, sahifalash uchun tartib aniq bo'lishi kerak
+            .order_by("-created_at", "-id")
+        )
+
 
 class Course(OwnedModel):
     INVITE_CODE_LENGTH = 8

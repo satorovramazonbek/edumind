@@ -87,6 +87,19 @@ class TestCourseCrud:
         content = client.get(reverse("courses:list")).content.decode()
         assert "Algoritmlar" in content and "Begona kurs" not in content
 
+    def test_with_counts(self, course, teacher, make_user):
+        """Ikki JOIN sanoqlarni ko'paytirib yubormaydi, yangi kurs birinchi turadi."""
+        course.students.add(make_user(), make_user())
+        for title in ("A", "B", "C"):
+            Topic.objects.create(course=course, title=title)
+        newer = Course.objects.create(owner=teacher, title="Yangi")
+        courses = Course.objects.for_user(teacher).with_counts()
+        assert courses.ordered
+        assert [(c.pk, c.student_count, c.topic_count) for c in courses] == [
+            (newer.pk, 0, 0),
+            (course.pk, 2, 3),
+        ]
+
     def test_missing_course_404(self, client, teacher):
         client.force_login(teacher)
         assert client.get(reverse("courses:detail", args=[999])).status_code == 404

@@ -1,6 +1,8 @@
 """Savollar ro'yxati filtri (django-filter)."""
 
 import django_filters
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 
 from apps.courses.models import Topic
 from quizkit.models import Difficulty, Question, QuestionType
@@ -35,5 +37,6 @@ class QuestionFilter(django_filters.FilterSet):
     def filter_search(self, queryset, name, value):
         return queryset.search(value)
 
+    @extend_schema_field(OpenApiTypes.INT)  # topic — GenericForeignKey, Swagger turini bilmaydi
     def filter_topic(self, queryset, name, value):
         return queryset.for_topic(value)

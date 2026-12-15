@@ -11,6 +11,7 @@
   </div>
   {% if is_owner %}
   <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'reports:quiz' course.pk quiz.pk %}"><i class="bi bi-bar-chart"></i> Hisobot</a>
     <a class="btn btn-outline-primary" href="{% url 'assessment:quiz_attempts' course.pk quiz.pk %}"><i class="bi bi-clipboard-data"></i> Natijalar</a>
     <a class="btn btn-outline-secondary" href="{% url 'quizzes:preview' course.pk quiz.pk %}"><i class="bi bi-eye"></i> Ko'rib chiqish</a>
     <a class="btn btn-outline-secondary" href="{% url 'quizzes:update' course.pk quiz.pk %}"><i class="bi bi-gear"></i> Sozlamalar</a>

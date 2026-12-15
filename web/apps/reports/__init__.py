@@ -1,1 +1,1 @@
-"""reports ilovasi — keyingi bosqichlarda to'ldiriladi."""
+"""reports ilovasi — o'qituvchi uchun test statistikasi va natijalarni eksport qilish."""
