@@ -275,7 +275,7 @@ class TestExport:
         body = resp.content.decode("utf-8-sig")
         assert "Oson" in body and "Qiyin" not in body
 
-    @pytest.mark.parametrize("fmt", ["xlsx", "aiken"])
+    @pytest.mark.parametrize("fmt", ["xlsx", "aiken", "gift"])
     def test_export_formats(self, client, teacher, course, make_question, fmt):
         make_question()
         client.force_login(teacher)

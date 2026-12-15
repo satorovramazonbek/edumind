@@ -114,7 +114,10 @@ def make_choice_formset(*, question, data=None):
 class ImportForm(BootstrapFormMixin, forms.Form):
     file = forms.FileField(
         label="Fayl",
-        help_text="Excel (.xlsx), CSV (.csv) yoki Aiken (.txt). Hajmi 5 MB gacha.",
+        help_text=(
+            "Excel (.xlsx), CSV (.csv), Aiken (.txt) yoki Moodle GIFT (.gift, .txt). "
+            "Hajmi 5 MB gacha."
+        ),
     )
 
     def __init__(self, *args, **kwargs):

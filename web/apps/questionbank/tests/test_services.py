@@ -58,12 +58,14 @@ def test_import_questions_all_or_nothing(course, make_upload):
     [
         ("q.csv", b"text,A,B,correct\nSavol,a,b,A\n", "csv"),
         ("q.txt", b"Savol\nA. a\nB. b\nANSWER: B\n", "aiken"),
+        ("q.gift", b"Savol {=a ~b}\n", "gift"),
+        ("moodle.txt", b"Savol {=a ~b}\n", "gift"),  # Moodle GIFT'ni .txt qilib beradi
     ],
 )
 def test_import_other_formats(course, name, content, fmt):
     report = services.import_questions(SimpleUploadedFile(name, content), course, course.owner)
     assert report.saved == 1
-    assert services.detect_import_format(name) == fmt
+    assert services.detect_import_format(SimpleUploadedFile(name, content)) == fmt
 
 
 def test_extra_checks_on_import(course, make_upload):
@@ -151,6 +153,23 @@ def test_export_aiken_skips_unsupported(course, make_upload):
     export = services.export_questions(Question.objects.all(), "aiken", "s")
     assert (export.written, export.skipped) == (2, 2)
     assert export.filename == "s.txt"
+
+
+def test_export_gift_keeps_all_types(course, make_upload):
+    services.import_questions(make_upload(), course, course.owner)
+    export = services.export_questions(Question.objects.order_by("pk"), "gift", "s")
+    assert (export.written, export.skipped, export.filename) == (4, 0, "s.gift")
+    back = get_format("gift").read(io.BytesIO(export.content))
+    assert [q.text for q in back] == [row[1] for row in VALID_ROWS]
+    assert [q.type for q in back] == [row[0] for row in VALID_ROWS]
+
+
+def test_txt_gift_import_job(course):
+    """Formati mazmunidan aniqlangan faylning saqlangan nusxasi ham to'g'ri o'qiladi."""
+    upload = SimpleUploadedFile("moodle.txt", b"$CATEGORY: Yangi\n\nSavol {=a ~b}\n")
+    job = services.create_import_job(upload, course, course.owner)
+    assert (job.format, job.valid_rows, job.new_topics) == ("gift", 1, ["Yangi"])
+    assert services.confirm_import_job(job, course.owner) == 1
 
 
 def test_export_unknown_format(course):
