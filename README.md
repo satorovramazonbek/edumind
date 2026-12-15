@@ -26,6 +26,8 @@ flowchart LR
 | `web/` | `web/apps/*` | EduMind loyihasi |
 
 Batafsil: [`docs/architecture.md`](docs/architecture.md).
+Qayta foydalanish hisoboti (kutubxonalar, umumiy komponentlar, takroriy kod tahlili):
+[`docs/reuse-report.md`](docs/reuse-report.md).
 
 ## Ishga tushirish (Docker)
 
