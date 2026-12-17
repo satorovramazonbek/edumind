@@ -16,8 +16,9 @@
         <li><a class="dropdown-item" href="{% url 'questionbank:export' course.pk %}?format=xlsx{% if querystring %}&amp;{{ querystring }}{% endif %}">Excel (.xlsx)</a></li>
         <li><a class="dropdown-item" href="{% url 'questionbank:export' course.pk %}?format=csv{% if querystring %}&amp;{{ querystring }}{% endif %}">CSV (.csv)</a></li>
         <li><a class="dropdown-item" href="{% url 'questionbank:export' course.pk %}?format=aiken{% if querystring %}&amp;{{ querystring }}{% endif %}">Aiken (.txt)</a></li>
+        <li><a class="dropdown-item" href="{% url 'questionbank:export' course.pk %}?format=gift{% if querystring %}&amp;{{ querystring }}{% endif %}">Moodle GIFT (.gift)</a></li>
         <li><hr class="dropdown-divider"></li>
-        <li><span class="dropdown-item-text small text-muted">Filtrlangan savollar eksport qilinadi.<br>Aiken faqat bir javobli va to'g'ri/noto'g'ri<br>savollarni saqlaydi.</span></li>
+        <li><span class="dropdown-item-text small text-muted">Filtrlangan savollar eksport qilinadi.<br>Aiken faqat bir javobli va to'g'ri/noto'g'ri<br>savollarni saqlaydi. Aiken va GIFT'da<br>qiyinlik va ball saqlanmaydi.</span></li>
       </ul>
     </div>
   </div>

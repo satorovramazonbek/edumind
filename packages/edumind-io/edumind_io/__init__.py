@@ -1,6 +1,6 @@
 """edumind-io: savollarni import/eksport qiluvchi sof Python kutubxona."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from edumind_io.convert import ConvertReport, convert  # noqa: E402
 from edumind_io.errors import (  # noqa: E402
@@ -12,6 +12,7 @@ from edumind_io.errors import (  # noqa: E402
 from edumind_io.importer import BaseImporter, ImportReport  # noqa: E402
 from edumind_io.registry import (  # noqa: E402
     available_formats,
+    detect_format,
     get_format,
     get_format_for_path,
     register,
@@ -55,6 +56,7 @@ __all__ = [
     "__version__",
     "available_formats",
     "convert",
+    "detect_format",
     "get_format",
     "get_format_for_path",
     "get_table_writer",

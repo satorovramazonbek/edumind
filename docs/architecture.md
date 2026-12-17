@@ -51,7 +51,7 @@ sequenceDiagram
     participant S as services (Facade)
     participant IO as edumind-io
     participant DB as quizkit.Question
-    T->>V: fayl (≤ 5 MB, .xlsx/.csv/.txt)
+    T->>V: fayl (≤ 5 MB, .xlsx/.csv/.txt/.gift)
     V->>S: create_import_job()
     S->>IO: BaseImporter.run(dry_run=True) — o'qish, tekshirish
     S-->>V: ImportJob (to'g'ri / xato qatorlar, yangi mavzular)

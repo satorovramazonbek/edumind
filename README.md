@@ -5,8 +5,20 @@
 O'qituvchilar kurs, savollar banki va testlar yaratadigan, talabalar test topshirib natijalarini
 kuzatadigan Django veb-platformasi. Platforma qayta ishlatiladigan komponentlardan yig'iladi.
 
-> **Holat:** 1-bosqich (`v0.1.0`) — repozitoriy, Docker, CI, `core`, `accounts`, `courses`,
-> ikkala paket skeleti.
+> **Holat:** savollar banki, testlar, test topshirish, hisobotlar va REST API tayyor.
+> Bildirishnomalar (`notifications`) hali qo'shilmagan.
+
+## Skrinshotlar
+
+Demo ma'lumotlar bilan olingan.
+
+| Savollar banki | Import: ko'rib chiqish va xato qatorlar |
+|---|---|
+| ![Savollar banki: filtr, qidiruv va savollar ro'yxati](docs/screenshots/question-bank.png) | ![Import sahifasi: to'g'ri va xato qatorlar](docs/screenshots/import-preview.png) |
+| **Test topshirish: taymer va avtosaqlash** | **O'qituvchi hisoboti** |
+| ![Test topshirish sahifasi](docs/screenshots/attempt.png) | ![Test bo'yicha hisobot: o'rtacha ball va eng ko'p xato qilingan savollar](docs/screenshots/report.png) |
+| **REST API (Swagger)** | **Telefonda** |
+| ![Swagger sahifasi](docs/screenshots/swagger.png) | <img src="docs/screenshots/attempt-mobile.png" alt="Test topshirish sahifasi telefon ekranida" width="260"> |
 
 ## Arxitektura
 
@@ -21,7 +33,7 @@ flowchart LR
 
 | Qism | Joyi | Vazifasi |
 |---|---|---|
-| `edumind-io` | [`packages/edumind-io`](packages/edumind-io/README.md) | Savollarni XLSX/CSV/Aiken/GIFT formatlarida o'qish va yozish, Django'siz |
+| `edumind-io` | [`packages/edumind-io`](packages/edumind-io/README.md) | Savollarni XLSX/CSV/Aiken/GIFT formatlarida o'qish va yozish, jadvallarni eksport qilish, Django'siz |
 | `django-quizkit` | [`packages/django-quizkit`](packages/django-quizkit/README.md) | Istalgan Django loyihasiga ulanadigan test ilovasi |
 | `web/` | `web/apps/*` | EduMind loyihasi |
 
@@ -83,7 +95,7 @@ cd packages/django-quizkit && pytest --cov=quizkit
 ruff check . && ruff format --check .
 ```
 
-Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94%.
+Coverage (2026-12-15): `web` — 99%, `edumind-io` — 99%, `django-quizkit` — 99%.
 
 ## Bajarilgan funksional talablar
 
@@ -101,7 +113,7 @@ Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94
 - [x] Savollarni qo'lda yaratish, tahrirlash, o'chirish; mavzu, qiyinlik, tur bo'yicha filtr va qidiruv
 - [x] Import: Excel (XLSX), CSV, Aiken; import oldidan ko'rib chiqish sahifasi va xato qatorlar ro'yxati
 - [x] Eksport: XLSX, CSV (va Aiken); namuna fayllar
-- [ ] (Q) Moodle GIFT formati
+- [x] (Q) Moodle GIFT formati: import va eksport
 
 **3. Testlar (`django-quizkit` + `web/apps/quizzes`)**
 - [x] Test sozlamalari: nomi, vaqt cheklovi, urinishlar soni, boshlanish va tugash sanasi
@@ -119,6 +131,11 @@ Coverage (v0.1.0): `web` — 97%, `edumind-io` — 100%, `django-quizkit` — 94
   izohlar — o'qituvchi testda ruxsat bersa
 - [x] O'qituvchi qisqa javobli savollarga ballni qo'lda o'zgartiradi (umumiy ball qayta hisoblanadi)
 - [x] (Q) Avtosaqlash: sahifa yangilansa yoki internet uzilsa javoblar yo'qolmaydi (JS + localStorage)
+
+**5. Bildirishnomalar (`notifications`)**
+- [ ] Yangi test e'lon qilinganda va natija chiqqanda talabaga xabar (`django-quizkit` signallari tayyor)
+- [ ] Kamida 2 kanal: email va sayt ichida
+- [ ] (Q) Telegram bot
 
 **6. Hisobotlar (`web/apps/reports`)**
 - [x] O'qituvchi paneli: har bir test bo'yicha o'rtacha ball, eng ko'p xato qilingan savollar,
@@ -154,9 +171,21 @@ curl -X POST localhost:8000/api/v1/auth/token/ \
 
 ## AI foydalanish
 
-Loyiha skeleti (papka tuzilmasi, Docker, CI) va 1-bosqich kodi (`core`, `accounts`, `courses`,
-shablonlar, testlar) yozishda Claude Code (AI yordamchi) ishlatildi. Barcha kod ko'rib chiqildi
-va testlar bilan tekshirildi.
+Loyihada AI yordamchi — Claude Code (Anthropic) ishlatildi. U yordamida yozilgan qismlar:
+
+| Qism | Nima uchun ishlatildi |
+|---|---|
+| 1-bosqich: papka tuzilmasi, Docker, CI, `core`, `accounts`, `courses` | kod, shablonlar, testlar, README |
+| `edumind-io`: format adapterlari, registry, `BaseImporter`, CLI, jadval eksporti | kod, testlar, hujjat |
+| `django-quizkit`: `Question` va `Choice` modellari | kod, testlar |
+| `questionbank`, `assessment` (JS taymer va avtosaqlash bilan), `reports`, `api` | kod, shablonlar, testlar, hujjat |
+| `docs/reuse-report.md`, README, skrinshotlar | matn, takroriy kod tahlili, sahifalarni suratga olish |
+
+AI ishtirok etgan commitlarning ko'pida `Co-Authored-By: Claude` belgisi bor:
+`git log --grep="Co-Authored-By: Claude"`.
+
+Natija avtomatik testlar (440 ta), `ruff` va CI bilan tekshiriladi. Test topshirish sahifasi
+qo'shimcha ravishda Chrome brauzerida ham sinaldi.
 
 ## Litsenziya
 
