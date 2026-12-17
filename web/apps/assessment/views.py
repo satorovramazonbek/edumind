@@ -198,8 +198,18 @@ class AttemptResultView(AttemptMixin, TemplateView):
             and self.attempt.status != Attempt.Status.IN_PROGRESS
             and self.request.user.has_perm("quizkit.change_answer"),
             attempts_left=None if teacher_view else services.attempts_left(quiz, self.attempt.user),
+            topics_url=self.topics_url(teacher_view),
         )
         return ctx
+
+    def topics_url(self, teacher_view: bool) -> str | None:
+        """Talabaning mavzular grafigi (``reports``) — faqat talaba kursda bo'lsa."""
+        course, student = self.course, self.attempt.user
+        if course is None or not course.students.filter(pk=student.pk).exists():
+            return None
+        if teacher_view:
+            return reverse("reports:student_topics", args=[course.pk, student.pk])
+        return reverse("reports:my_topics", args=[course.pk])
 
 
 # ---------------------------------------------------------------- O'qituvchi

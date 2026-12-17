@@ -265,6 +265,17 @@ class StudentTopicReport:
         return [t for t in self.topics if t.questions]
 
     @property
+    def total(self) -> TopicStat:
+        """Umumiy natija: barcha mavzular ballari yig'indisi (foizlar o'rtachasi emas)."""
+        total = TopicStat(None)
+        for t in self.topics:
+            total.questions += t.questions
+            total.correct += t.correct
+            total.earned += t.earned
+            total.possible += t.possible
+        return total
+
+    @property
     def weakest(self) -> TopicStat | None:
         """Eng past natijali mavzu (kamida ikki mavzuda natija bo'lsa)."""
         rated = self.with_data

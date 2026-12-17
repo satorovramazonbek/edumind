@@ -155,6 +155,21 @@ class TestSubmitAndResult:
         assert "Oddiy qo&#x27;shish" in html
         assert "Toshkent" in html
 
+    def test_result_links_to_topic_chart(self, client, student_client, attempt, teacher):
+        services.submit_attempt(attempt)
+        course = attempt.quiz.context
+        html = student_client.get(aurl("result", attempt)).content.decode()
+        assert reverse("reports:my_topics", args=[course.pk]) in html
+
+        client.force_login(teacher)
+        html = client.get(aurl("result", attempt)).content.decode()
+        assert reverse("reports:student_topics", args=[course.pk, attempt.user.pk]) in html
+
+        # Kursdan chiqarilgan talabaning grafigi ochilmaydi — havola ham yo'q
+        course.students.remove(attempt.user)
+        html = client.get(aurl("result", attempt)).content.decode()
+        assert "/topics/" not in html
+
     def test_in_progress_result_redirects_student_to_take(self, student_client, attempt):
         assert student_client.get(aurl("result", attempt)).url == aurl("take", attempt)
 
