@@ -5,7 +5,8 @@
 O'qituvchilar kurs, savollar banki va testlar yaratadigan, talabalar test topshirib natijalarini
 kuzatadigan Django veb-platformasi. Platforma qayta ishlatiladigan komponentlardan yig'iladi.
 
-> **Holat:** savollar banki, testlar, test topshirish, hisobotlar va REST API tayyor.
+> **Holat:** savollar banki (XLSX/CSV/Aiken/GIFT import), testlar, test topshirish, hisobotlar,
+> talabaning mavzular grafigi va REST API tayyor.
 > Bildirishnomalar (`notifications`) hali qo'shilmagan.
 
 ## Skrinshotlar
@@ -19,6 +20,8 @@ Demo ma'lumotlar bilan olingan.
 | ![Test topshirish sahifasi](docs/screenshots/attempt.png) | ![Test bo'yicha hisobot: o'rtacha ball va eng ko'p xato qilingan savollar](docs/screenshots/report.png) |
 | **REST API (Swagger)** | **Telefonda** |
 | ![Swagger sahifasi](docs/screenshots/swagger.png) | <img src="docs/screenshots/attempt-mobile.png" alt="Test topshirish sahifasi telefon ekranida" width="260"> |
+| **Talaba: mavzular bo'yicha natijalar** | |
+| ![Mavzular grafigi: umumiy natija, eng zaif mavzu va har bir mavzu foizi](docs/screenshots/topic-chart.png) | |
 
 ## Arxitektura
 
@@ -95,7 +98,7 @@ cd packages/django-quizkit && pytest --cov=quizkit
 ruff check . && ruff format --check .
 ```
 
-Coverage (2026-12-15): `web` — 99%, `edumind-io` — 99%, `django-quizkit` — 99%.
+Coverage (2026-12-17): `web` — 99%, `edumind-io` — 99%, `django-quizkit` — 99%.
 
 ## Bajarilgan funksional talablar
 
@@ -141,7 +144,9 @@ Coverage (2026-12-15): `web` — 99%, `edumind-io` — 99%, `django-quizkit` —
 - [x] O'qituvchi paneli: har bir test bo'yicha o'rtacha ball, eng ko'p xato qilingan savollar,
   topshirmagan talabalar (kurs bo'yicha umumiy jadval va test bo'yicha batafsil)
 - [x] Natijalarni va savollar statistikasini XLSX yoki CSV ga eksport (`edumind_io.write_table`)
-- [ ] (Q) Talaba uchun mavzular kesimidagi natijalar grafigi
+- [x] (Q) Talaba uchun mavzular kesimidagi natijalar grafigi: umumiy natija, har bir mavzu foizi va
+  eng zaif mavzu (har bir test bo'yicha eng yaxshi urinish); o'qituvchi ham istalgan talabaning
+  grafigini ko'radi
 
 ## REST API (`web/apps/api`)
 
