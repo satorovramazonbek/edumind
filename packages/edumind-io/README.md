@@ -12,18 +12,18 @@ sof Python kutubxona. Yagona tashqi bog'liqlik — `openpyxl`.
 
 ## O'rnatish
 
-[TestPyPI](https://test.pypi.org/project/edumind-io/) dan (`openpyxl` oddiy PyPI'dan olinadi):
-
-```bash
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ edumind-io
-edumind-io formats
-```
-
-Repozitoriydan, ishlab chiqish uchun:
+Repozitoriydan:
 
 ```bash
 pip install -e "packages/edumind-io[dev]"
 ```
+
+> Paket TestPyPI'ga **hali nashr qilinmagan** (nashr workflow'i tayyor, pastdagi "Nashr qilish"
+> bo'limiga qarang). Nashrdan keyin o'rnatish (`openpyxl` oddiy PyPI'dan olinadi):
+>
+> ```bash
+> pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ edumind-io
+> ```
 
 ## Foydalanish
 
