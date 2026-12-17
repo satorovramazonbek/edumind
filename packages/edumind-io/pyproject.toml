@@ -9,7 +9,26 @@ description = "Savollarni XLSX, CSV, Aiken va GIFT formatlari o'rtasida import/e
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+keywords = ["quiz", "question-bank", "moodle", "gift", "aiken", "xlsx", "csv", "import", "export"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education :: Testing",
+    "Topic :: File Formats",
+]
 dependencies = ["openpyxl>=3.1"]
+
+[project.urls]
+Homepage = "https://github.com/satorovramazonbek/edumind/tree/main/packages/edumind-io"
+Repository = "https://github.com/satorovramazonbek/edumind"
+Changelog = "https://github.com/satorovramazonbek/edumind/blob/main/packages/edumind-io/CHANGELOG.md"
+Issues = "https://github.com/satorovramazonbek/edumind/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5"]

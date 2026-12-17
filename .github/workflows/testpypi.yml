@@ -1,0 +1,39 @@
+name: Publish edumind-io to TestPyPI
+
+# Qo'lda ishga tushiriladi: Actions → "Publish edumind-io to TestPyPI" → Run workflow.
+# TestPyPI'da trusted publisher sozlangan bo'lishi kerak (workflow: testpypi.yml).
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/edumind-io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edumind-io-dist
+          path: packages/edumind-io/dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # trusted publishing (OIDC), token kerak emas
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: edumind-io-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
