@@ -54,6 +54,7 @@ class CourseDetailView(CourseQuerysetMixin, CourseMemberRequiredMixin, DetailVie
         user = self.request.user
         ctx["is_owner"] = user.is_superuser or self.course.is_owned_by(user)
         ctx["topics"] = self.course.topics.all()
+        ctx["is_enrolled"] = self.course.students.filter(pk=user.pk).exists()
         if ctx["is_owner"]:
             ctx["students"] = self.course.students.order_by("full_name")
             ctx["topic_form"] = TopicForm(course=self.course)

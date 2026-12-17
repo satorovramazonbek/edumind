@@ -16,4 +16,14 @@ urlpatterns = [
         views.QuizReportExportView.as_view(),
         name="export",
     ),
+    path(
+        "courses/<int:course_pk>/my-topics/",
+        views.MyTopicsReportView.as_view(),
+        name="my_topics",
+    ),
+    path(
+        "courses/<int:course_pk>/reports/students/<int:student_pk>/topics/",
+        views.StudentTopicsReportView.as_view(),
+        name="student_topics",
+    ),
 ]
