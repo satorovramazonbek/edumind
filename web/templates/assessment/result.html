@@ -33,11 +33,15 @@
 {% if not teacher_view %}
 <div class="d-flex flex-wrap gap-2 mb-4">
   {% if course %}<a class="btn btn-outline-secondary" href="{% url 'quizzes:detail' course.pk quiz.pk %}"><i class="bi bi-arrow-left"></i> Testga qaytish</a>{% endif %}
+  {% if topics_url %}<a class="btn btn-outline-primary" href="{{ topics_url }}"><i class="bi bi-bar-chart"></i> Mavzular bo'yicha natijalarim</a>{% endif %}
   {% if attempts_left is None or attempts_left > 0 %}<span class="align-self-center small text-muted">{% if attempts_left is None %}Qayta urinish mumkin.{% else %}Qolgan urinishlar: {{ attempts_left }}.{% endif %}</span>{% endif %}
 </div>
 {% if not show_key %}<p class="small text-muted">To'g'ri javoblar va izohlarni o'qituvchi ko'rsatishga ruxsat bermagan.</p>{% endif %}
 {% else %}
-<a class="btn btn-outline-secondary mb-4" href="{% url 'assessment:quiz_attempts' course.pk quiz.pk %}"><i class="bi bi-arrow-left"></i> Barcha natijalar</a>
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-outline-secondary" href="{% url 'assessment:quiz_attempts' course.pk quiz.pk %}"><i class="bi bi-arrow-left"></i> Barcha natijalar</a>
+  {% if topics_url %}<a class="btn btn-outline-primary" href="{{ topics_url }}"><i class="bi bi-bar-chart"></i> Talabaning mavzular grafigi</a>{% endif %}
+</div>
 {% endif %}
 
 {% for row in result.rows %}
