@@ -255,6 +255,10 @@ class TestStudentTopicReport:
         assert (lists.percent, lists.level) == (50, "fair")
         assert (strings.percent, strings.level) == (0, "weak")
         assert report.weakest is strings
+        total = report.total
+        assert (total.questions, total.correct, total.earned, total.possible) == (3, 1, 1, 3)
+        assert total.percent == 33  # quiz_report dagi Bobur foizi bilan bir xil
+        assert services.student_topic_report(course, ali).total.percent == 100
 
     def test_not_started_and_in_progress_have_no_data(self, course, topics, taken):
         for student in taken[2:]:
@@ -309,6 +313,7 @@ class TestStudentTopicViews:
         content = response.content.decode()
         assert "Ro&#x27;yxatlar" in content and "50%" in content
         assert "Eng past natija" in content
+        assert "Umumiy natija" in content and "33%" in content
 
     def test_empty_state(self, client, course, topics, students):
         client.force_login(students[3])

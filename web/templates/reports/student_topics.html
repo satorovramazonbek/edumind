@@ -23,6 +23,29 @@
 </div></div>
 {% else %}
 
+{% with total=report.total %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="small text-muted">Umumiy natija</div>
+      <div class="fs-3 fw-semibold {% if total.level == 'good' %}text-success{% elif total.level == 'fair' %}text-warning-emphasis{% else %}text-danger{% endif %}">{{ total.percent }}%</div>
+    </div></div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="small text-muted">Ball</div>
+      <div class="fs-3 fw-semibold">{{ total.earned|floatformat:"-2" }} <span class="fs-6 text-muted">/ {{ total.possible|floatformat:"-2" }}</span></div>
+    </div></div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="small text-muted">To'g'ri javoblar</div>
+      <div class="fs-3 fw-semibold">{{ total.correct }} <span class="fs-6 text-muted">/ {{ total.questions }} savol</span></div>
+    </div></div>
+  </div>
+</div>
+{% endwith %}
+
 {% if report.weakest %}
 <div class="alert alert-light border d-flex gap-2 align-items-start">
   <i class="bi bi-lightbulb text-warning fs-5"></i>
@@ -74,6 +97,17 @@
         </tr>
         {% endfor %}
       </tbody>
+      {% with total=report.total %}
+      <tfoot class="fw-semibold">
+        <tr>
+          <td class="ps-3">Jami</td>
+          <td class="text-end">{{ total.questions }}</td>
+          <td class="text-end">{{ total.correct }}</td>
+          <td class="text-end">{{ total.earned|floatformat:"-2" }} / {{ total.possible|floatformat:"-2" }}</td>
+          <td class="text-end pe-3">{{ total.percent }}%</td>
+        </tr>
+      </tfoot>
+      {% endwith %}
     </table>
   </div>
 </div>
