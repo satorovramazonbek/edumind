@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/), versiyalash: [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Added
+- TestPyPI'ga nashr: PyPI metama'lumotlari (havolalar, tasniflar, kalit so'zlar), paket ichida
+  `LICENSE`, trusted publishing bilan GitHub Actions workflow'i (`testpypi.yml`). CI har safar paketni
+  yig'ib, `twine check --strict` bilan tekshiradi.
+### Changed
+- README: TestPyPI'dan o'rnatish va nashr qilish yo'riqnomasi; namuna fayllarga havolalar to'liq
+  manzil bilan (PyPI sahifasida ham ochiladi).
+
 ## [0.4.0] - 2026-12-15
 ### Added
 - `GiftFormat` — Moodle GIFT formatini o'qish va yozish: to'rt savol turi, mavzu (`$CATEGORY`), izoh,

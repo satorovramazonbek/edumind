@@ -34,6 +34,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: pytest --cov=edumind_io --cov-report=term-missing --cov-fail-under=70
+      - name: Paket yig'iladi va PyPI metama'lumotlari tekshiriladi
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
 
   django-quizkit:
     runs-on: ubuntu-latest

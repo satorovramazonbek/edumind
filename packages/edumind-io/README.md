@@ -12,8 +12,17 @@ sof Python kutubxona. Yagona tashqi bog'liqlik — `openpyxl`.
 
 ## O'rnatish
 
+[TestPyPI](https://test.pypi.org/project/edumind-io/) dan (`openpyxl` oddiy PyPI'dan olinadi):
+
 ```bash
-pip install -e packages/edumind-io
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ edumind-io
+edumind-io formats
+```
+
+Repozitoriydan, ishlab chiqish uchun:
+
+```bash
+pip install -e "packages/edumind-io[dev]"
 ```
 
 ## Foydalanish
@@ -60,9 +69,9 @@ Birinchi qator — sarlavha. Ustun nomlari katta-kichik harfga sezgir emas, o'zb
 | `A`, `B`, `C`, … | | javob variantlari |
 | `correct` | `javob` | to'g'ri harf(lar): `B`, `A,C`; true_false uchun `to'g'ri`/`noto'g'ri` ham bo'ladi; short uchun javoblar `\|` bilan: `6\|olti` |
 
-Namuna: [`tests/data/questions.csv`](tests/data/questions.csv), Aiken:
-[`tests/data/questions.txt`](tests/data/questions.txt), GIFT:
-[`tests/data/questions.gift`](tests/data/questions.gift).
+Namuna: [`tests/data/questions.csv`](https://github.com/satorovramazonbek/edumind/blob/main/packages/edumind-io/tests/data/questions.csv), Aiken:
+[`tests/data/questions.txt`](https://github.com/satorovramazonbek/edumind/blob/main/packages/edumind-io/tests/data/questions.txt), GIFT:
+[`tests/data/questions.gift`](https://github.com/satorovramazonbek/edumind/blob/main/packages/edumind-io/tests/data/questions.gift).
 
 ## Moodle GIFT
 
@@ -140,3 +149,23 @@ write_table(table, buffer, fmt="csv")  # oqimga yozishda format ko'rsatiladi
 
 XLSX'da sonlar va sanalar o'z turida saqlanadi, CSV UTF-8 BOM bilan yoziladi (Excel o'zbekcha
 harflarni to'g'ri ochadi). Yangi format: `TableWriter` dan meros olib `@register_table_writer`.
+
+## Nashr qilish (TestPyPI)
+
+GitHub Actions'dagi **Publish edumind-io to TestPyPI** workflow'i (`.github/workflows/testpypi.yml`)
+paketni yig'adi, `twine check` bilan tekshiradi va TestPyPI'ga yuklaydi. Token saqlanmaydi —
+[trusted publishing](https://docs.pypi.org/trusted-publishers/) (OIDC) ishlatiladi.
+
+1. `pyproject.toml` dagi `version` ni oshirib, `CHANGELOG.md` ga yozing — TestPyPI bir versiyani
+   ikki marta qabul qilmaydi.
+2. GitHub → Actions → *Publish edumind-io to TestPyPI* → **Run workflow**.
+
+Qo'lda yuklash (TestPyPI API tokeni bilan):
+
+```bash
+cd packages/edumind-io
+python -m build
+twine check dist/*
+twine upload -r testpypi dist/*
+```
+
