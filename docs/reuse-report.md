@@ -1,6 +1,6 @@
 # Qayta foydalanish hisoboti
 
-Holat: 2026-12-15 (`edumind-io` 0.3.0, `django-quizkit` 0.2.0, `web` — hisobotlar va REST API bilan).
+Holat: 2026-12-15 (`edumind-io` 0.4.0, `django-quizkit` 0.2.0, `web` — hisobotlar va REST API bilan).
 
 Uch savolga javob beradi: qaysi tayyor kutubxonalar olingan va nima uchun, o'zimiz yozgan qaysi
 qismlar necha joyda qayta ishlatiladi, kodda qancha takror bor va u nega qolgan.
@@ -9,8 +9,8 @@ qismlar necha joyda qayta ishlatiladi, kodda qancha takror bor va u nega qolgan.
 
 | Ko'rsatkich | Qiymat |
 |---|---|
-| Ishchi kod (Python, testlar va migratsiyalarsiz, bo'sh qator va izoh qatorlarisiz) | 5482 qator |
-| Shundan qayta ishlatiladigan paketlarda | 1858 qator (34%): `edumind-io` 1041, `django-quizkit` 817 |
+| Ishchi kod (Python, testlar va migratsiyalarsiz, bo'sh qator va izoh qatorlarisiz) | 5780 qator |
+| Shundan qayta ishlatiladigan paketlarda | 2142 qator (37%): `edumind-io` 1325, `django-quizkit` 817 |
 | `django-quizkit` ni ishlatadigan joylar | EduMind'ning 6 ta ilovasi va mustaqil `example_project` |
 | `edumind-io` ni ishlatadigan joylar | `questionbank`, `reports` va buyruq qatori (CLI) |
 | pylint topgan takror (kamida 4 qator) | 3 ta blok, 21 qator (≈ 0,4%) |
@@ -47,7 +47,7 @@ o'rniga bitta vosita), pre-commit. pylint faqat shu hisobotdagi tahlil uchun ish
 
 | Vazifa | Sabab |
 |---|---|
-| Aiken o'qish va yozish | Format oddiy. Muhimi — xato qatorni raqami va o'zbekcha izohi bilan ko'rsatish |
+| Aiken va GIFT o'qish va yozish | Matnli, uncha katta bo'lmagan formatlar. Muhimi — xato qatorni raqami va o'zbekcha izohi bilan ko'rsatish |
 | Baholash strategiyalari va savollarni tasodifiy tanlash | Loyihaning asosiy mantig'i va `django-quizkit` ning maqsadi |
 | Javoblarni avtosaqlash (`static/js/attempt.js`) | Bitta sahifadagi vazifa uchun JS freymvork ortiqcha |
 
@@ -60,7 +60,7 @@ Django'ga bog'liq emas (CI har safar tekshiradi). Veb-ilovasiz ham ishlaydi:
 
 | Komponent | Pattern | Qayta ishlatilishi |
 |---|---|---|
-| `FormatAdapter` → `XlsxFormat`, `CsvFormat`, `AikenFormat` | Adapter | Import, eksport, namuna fayllar, CLI. XLSX va CSV umumiy `formats/tabular.py` ga tayanadi |
+| `FormatAdapter` → `XlsxFormat`, `CsvFormat`, `AikenFormat`, `GiftFormat` | Adapter | Import, eksport, namuna fayllar, CLI. XLSX va CSV umumiy `formats/tabular.py` ga tayanadi |
 | `get_format()`, `@register` | Factory | Yangi format — bitta klass, chaqiruvchi kod o'zgarmaydi |
 | `BaseImporter.run()` | Template Method | `CourseQuestionImporter` faqat `check()` va `save()` ni yozadi |
 | `Table`, `write_table()`, `TableWriter` | Strategy + Factory | `reports` eksporti. Savolga bog'liq emas, istalgan jadvalni yozadi |

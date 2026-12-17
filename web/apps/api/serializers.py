@@ -125,7 +125,9 @@ class QuestionSerializer(serializers.ModelSerializer):
 
 
 class ImportUploadSerializer(serializers.Serializer):
-    file = serializers.FileField(help_text=".xlsx, .csv yoki Aiken .txt, 5 MB gacha")
+    file = serializers.FileField(
+        help_text=".xlsx, .csv, Aiken .txt yoki Moodle GIFT (.gift, .txt), 5 MB gacha"
+    )
 
 
 class ImportErrorSerializer(serializers.Serializer):

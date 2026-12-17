@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, TypeVar
 from edumind_io.errors import UnknownFormatError
 
 if TYPE_CHECKING:
-    from edumind_io.formats.base import FormatAdapter
+    from edumind_io.formats.base import FormatAdapter, Source
 
 A = TypeVar("A", bound="type[FormatAdapter]")
 
@@ -60,3 +60,18 @@ def get_format_for_path(path: str | os.PathLike[str]) -> FormatAdapter:
     if not suffix:
         raise UnknownFormatError(f"Fayl kengaytmasi yo'q, formatni aniq ko'rsating: {path}")
     return get_format(suffix)
+
+
+def detect_format(path: str | os.PathLike[str], source: Source | None = None) -> FormatAdapter:
+    """O'qiladigan fayl formati: kengaytma bo'yicha, umumiy ``.txt`` esa mazmuniga qarab.
+
+    ``.txt`` odatda Aiken, lekin Moodle GIFT'ni ham shu kengaytma bilan eksport qiladi.
+    ``source`` — yuklangan fayl oqimi; berilmasa ``path`` dagi fayl o'qiladi.
+    """
+    adapter = get_format_for_path(path)
+    if Path(path).suffix.lower() != ".txt":
+        return adapter
+    from edumind_io.formats.base import read_bytes
+
+    data = read_bytes(path if source is None else source)
+    return next((cls() for cls in _REGISTRY.values() if cls.sniff(data)), adapter)

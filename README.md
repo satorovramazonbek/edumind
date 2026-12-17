@@ -33,7 +33,7 @@ flowchart LR
 
 | Qism | Joyi | Vazifasi |
 |---|---|---|
-| `edumind-io` | [`packages/edumind-io`](packages/edumind-io/README.md) | Savollarni XLSX/CSV/Aiken formatlarida o'qish va yozish, jadvallarni eksport qilish, Django'siz |
+| `edumind-io` | [`packages/edumind-io`](packages/edumind-io/README.md) | Savollarni XLSX/CSV/Aiken/GIFT formatlarida o'qish va yozish, jadvallarni eksport qilish, Django'siz |
 | `django-quizkit` | [`packages/django-quizkit`](packages/django-quizkit/README.md) | Istalgan Django loyihasiga ulanadigan test ilovasi |
 | `web/` | `web/apps/*` | EduMind loyihasi |
 
@@ -95,7 +95,7 @@ cd packages/django-quizkit && pytest --cov=quizkit
 ruff check . && ruff format --check .
 ```
 
-Coverage (2026-12-15): `web` — 99%, `edumind-io` — 98%, `django-quizkit` — 99%.
+Coverage (2026-12-15): `web` — 99%, `edumind-io` — 99%, `django-quizkit` — 99%.
 
 ## Bajarilgan funksional talablar
 
@@ -113,7 +113,7 @@ Coverage (2026-12-15): `web` — 99%, `edumind-io` — 98%, `django-quizkit` —
 - [x] Savollarni qo'lda yaratish, tahrirlash, o'chirish; mavzu, qiyinlik, tur bo'yicha filtr va qidiruv
 - [x] Import: Excel (XLSX), CSV, Aiken; import oldidan ko'rib chiqish sahifasi va xato qatorlar ro'yxati
 - [x] Eksport: XLSX, CSV (va Aiken); namuna fayllar
-- [ ] (Q) Moodle GIFT formati
+- [x] (Q) Moodle GIFT formati: import va eksport
 
 **3. Testlar (`django-quizkit` + `web/apps/quizzes`)**
 - [x] Test sozlamalari: nomi, vaqt cheklovi, urinishlar soni, boshlanish va tugash sanasi

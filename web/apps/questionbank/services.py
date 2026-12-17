@@ -5,7 +5,7 @@ moduldagi funksiyalarni chaqiradi:
 
 * :func:`import_questions` — faylni o'qish, tekshirish va (``dry_run=False`` bo'lsa) saqlash;
 * :func:`create_import_job` / :func:`confirm_import_job` — ko'rib chiqish sahifasi bilan import;
-* :func:`export_questions` — savollarni XLSX/CSV/Aiken fayliga yozish.
+* :func:`export_questions` — savollarni XLSX/CSV/Aiken/GIFT fayliga yozish.
 """
 
 from __future__ import annotations
@@ -31,8 +31,8 @@ from edumind_io import (
     ParseResult,
     QuestionDTO,
     QuestionType,
+    detect_format,
     get_format,
-    get_format_for_path,
 )
 from edumind_io.validation import normalize
 from quizkit.models import Choice, Question
@@ -40,8 +40,8 @@ from quizkit.models import Choice, Question
 from .models import ImportJob
 
 MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB
-IMPORT_FORMATS = ("xlsx", "csv", "aiken")
-EXPORT_FORMATS = ("xlsx", "csv", "aiken")
+IMPORT_FORMATS = ("xlsx", "csv", "aiken", "gift")
+EXPORT_FORMATS = ("xlsx", "csv", "aiken", "gift")
 MAX_POINTS = Decimal("9999.99")
 TOPIC_TITLE_MAX = Topic._meta.get_field("title").max_length
 
@@ -49,18 +49,19 @@ CONTENT_TYPES = {
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "csv": "text/csv; charset=utf-8",
     "aiken": "text/plain; charset=utf-8",
+    "gift": "text/plain; charset=utf-8",
 }
-EXPORT_EXTENSIONS = {"xlsx": "xlsx", "csv": "csv", "aiken": "txt"}
+EXPORT_EXTENSIONS = {"xlsx": "xlsx", "csv": "csv", "aiken": "txt", "gift": "gift"}
 
 
 def allowed_extensions() -> list[str]:
     return sorted({ext for name in IMPORT_FORMATS for ext in get_format(name).extensions})
 
 
-def detect_import_format(filename: str) -> str:
-    """Fayl kengaytmasidan import formatini aniqlaydi (ruxsat etilmagan bo'lsa ValidationError)."""
+def detect_import_format(file) -> str:
+    """Yuklangan fayl formati (``.txt`` — mazmuniga qarab). Ruxsat etilmagan: ValidationError."""
     try:
-        adapter = get_format_for_path(filename)
+        adapter = detect_format(file.name, file)
     except EdumindIOError:
         adapter = None
     if adapter is None or adapter.name not in IMPORT_FORMATS:
@@ -75,7 +76,7 @@ def validate_upload(uploaded) -> str:
         raise ValidationError("Fayl hajmi 5 MB dan oshmasligi kerak.")
     if uploaded.size == 0:
         raise ValidationError("Fayl bo'sh.")
-    return detect_import_format(uploaded.name)
+    return detect_import_format(uploaded)
 
 
 # ---------- DTO <-> model ----------
@@ -184,7 +185,7 @@ def import_questions(
 
     ``fmt`` berilmasa, fayl nomidan aniqlanadi. Faylni o'qib bo'lmasa ``EdumindIOError``.
     """
-    fmt = fmt or detect_import_format(file.name)
+    fmt = fmt or detect_import_format(file)
     return CourseQuestionImporter(fmt, course, user).run(file, dry_run=dry_run)
 
 
@@ -270,7 +271,7 @@ class QuestionExport(ExportFile):
 
 
 def export_questions(questions: QuerySet[Question], fmt: str, basename: str) -> QuestionExport:
-    """Savollarni faylga yozadi. Aiken qo'llamaydigan savollar ``skipped`` da hisoblanadi."""
+    """Savollarni faylga yozadi. Format qo'llamaydigan savollar ``skipped`` da hisoblanadi."""
     if fmt not in EXPORT_FORMATS:
         raise ValidationError(f"Noma'lum eksport formati: {fmt}")
     dtos = [question_to_dto(q) for q in questions.with_choices().prefetch_related("topic")]

@@ -28,6 +28,11 @@ class FormatAdapter(ABC):
     label: ClassVar[str]
     extensions: ClassVar[tuple[str, ...]]
 
+    @classmethod
+    def sniff(cls, data: bytes) -> bool:
+        """Umumiy ``.txt`` fayl mazmunan shu formatdami (``detect_format`` uchun)."""
+        return False
+
     @abstractmethod
     def read_rows(self, source: Source) -> Iterator[RawRow]:
         """Faylni o'qib, har bir qator uchun ``(qator_raqami, QuestionDTO | xato_matni)`` beradi.

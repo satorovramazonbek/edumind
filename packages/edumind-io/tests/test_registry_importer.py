@@ -19,7 +19,7 @@ from edumind_io.registry import _REGISTRY
 
 
 def test_available_formats():
-    assert available_formats() == ["aiken", "csv", "xlsx"]
+    assert available_formats() == ["aiken", "csv", "gift", "xlsx"]
 
 
 @pytest.mark.parametrize(
@@ -42,7 +42,7 @@ def test_get_format_for_path():
 
 
 def test_unknown_format_lists_available():
-    with pytest.raises(UnknownFormatError, match="aiken, csv, xlsx"):
+    with pytest.raises(UnknownFormatError, match="aiken, csv, gift, xlsx"):
         get_format("docx")
 
 

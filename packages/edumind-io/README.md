@@ -8,6 +8,7 @@ sof Python kutubxona. Yagona tashqi bog'liqlik — `openpyxl`.
 | Excel | `xlsx` | `.xlsx` | ✅ | ✅ |
 | CSV | `csv` | `.csv` | ✅ (`,` `;` tab; UTF-8 yoki Windows-1251) | ✅ (UTF-8 BOM) |
 | Aiken (Moodle) | `aiken` | `.txt`, `.aiken` | ✅ | ✅ faqat bir javobli va to'g'ri/noto'g'ri |
+| Moodle GIFT | `gift` | `.gift`, `.txt` (mazmunidan aniqlanadi) | ✅ | ✅ hamma turlar; qiyinlik va ball saqlanmaydi |
 
 ## O'rnatish
 
@@ -38,6 +39,7 @@ python -m edumind_io formats
 python -m edumind_io validate questions.xlsx
 python -m edumind_io convert questions.xlsx questions.aiken
 python -m edumind_io convert savollar.txt savollar.csv --from aiken --strict
+python -m edumind_io convert moodle.gift savollar.xlsx
 ```
 
 Chiqish kodlari: `0` — muvaffaqiyatli, `1` — faylda xato qatorlar bor, `2` — faylni o'qib bo'lmadi
@@ -59,7 +61,21 @@ Birinchi qator — sarlavha. Ustun nomlari katta-kichik harfga sezgir emas, o'zb
 | `correct` | `javob` | to'g'ri harf(lar): `B`, `A,C`; true_false uchun `to'g'ri`/`noto'g'ri` ham bo'ladi; short uchun javoblar `\|` bilan: `6\|olti` |
 
 Namuna: [`tests/data/questions.csv`](tests/data/questions.csv), Aiken:
-[`tests/data/questions.txt`](tests/data/questions.txt).
+[`tests/data/questions.txt`](tests/data/questions.txt), GIFT:
+[`tests/data/questions.gift`](tests/data/questions.gift).
+
+## Moodle GIFT
+
+| GIFT | Savol turi |
+|---|---|
+| `{=to'g'ri ~xato ~xato}` | `single` |
+| `{~%50%a ~%50%b ~%-100%c}` | `multiple` (ulushi musbat variantlar to'g'ri) |
+| `{TRUE}` / `{FALSE}` | `true_false` |
+| `{=6 =olti}` | `short` |
+
+`$CATEGORY` ning oxirgi qismi — mavzu, `####` — izoh (bo'lmasa, to'g'ri javob izohi olinadi).
+Esse, raqamli (`{#...}`), moslashtirish (`=a -> b`) va rasmli savollar xato qator sifatida qaytadi.
+Ichida `->` bor qisqa javob GIFT'da moslashtirish deb o'qiladi, shuning uchun eksport qilinmaydi.
 
 ## Arxitektura va patternlar
 
@@ -74,8 +90,8 @@ Namuna: [`tests/data/questions.csv`](tests/data/questions.csv), Aiken:
 
 
   @register
-  class GiftFormat(FormatAdapter):
-      name, label, extensions = "gift", "Moodle GIFT", ("gift",)
+  class JsonFormat(FormatAdapter):
+      name, label, extensions = "json", "JSON", ("json",)
 
       def read_rows(self, source): ...
       def write(self, questions, target): ...

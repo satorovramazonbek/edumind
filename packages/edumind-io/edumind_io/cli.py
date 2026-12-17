@@ -6,6 +6,7 @@ Misollar::
     python -m edumind_io validate questions.xlsx
     python -m edumind_io convert questions.xlsx questions.aiken
     python -m edumind_io convert savollar.txt savollar.csv --from aiken
+    python -m edumind_io convert moodle.gift savollar.xlsx
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from collections.abc import Sequence
 from edumind_io import __version__
 from edumind_io.convert import convert
 from edumind_io.errors import EdumindIOError
-from edumind_io.registry import available_formats, get_format, get_format_for_path
+from edumind_io.registry import available_formats, detect_format, get_format
 
 EXIT_OK = 0
 EXIT_ROW_ERRORS = 1
@@ -27,7 +28,7 @@ EXIT_FAILURE = 2
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m edumind_io",
-        description="Savollar fayllarini XLSX, CSV va Aiken formatlari o'rtasida o'tkazish.",
+        description="Savollar fayllarini XLSX, CSV, Aiken va GIFT formatlari o'rtasida o'tkazish.",
     )
     parser.add_argument("--version", action="version", version=f"edumind-io {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -76,7 +77,7 @@ def _print_errors(errors) -> None:
 
 
 def _validate(path: str, fmt: str | None) -> int:
-    adapter = get_format(fmt) if fmt else get_format_for_path(path)
+    adapter = get_format(fmt) if fmt else detect_format(path)
     result = adapter.parse(path)
     print(f"To'g'ri savollar: {len(result.entries)}, xato qatorlar: {len(result.errors)}")
     _print_errors(result.errors)
