@@ -75,7 +75,7 @@ Loyiha modellarini bilmaydi: foydalanuvchi — `settings.AUTH_USER_MODEL`, kurs 
 | Modellar va `QuerySet` metodlari (`for_context`, `with_choices`) | — | `questionbank`, `quizzes`, `assessment`, `reports`, `api`, `core` (`seed_demo`) |
 | `ScoringStrategy`, `get_scoring()` | Strategy + Factory | Sayt, API va muddati tugaganda avtomatik topshirish bitta `grade_attempt()` orqali baholaydi |
 | `publish_quiz()`, `create_attempt()`, `grade_attempt()` | Facade | `quizzes`, `assessment` |
-| `quiz_published`, `attempt_graded` signallari | Observer | Yuboriladi; tinglovchisi `notifications` ilovasi bilan qo'shiladi |
+| `quiz_published`, `attempt_graded` signallari | Observer | `notifications` ilovasi tinglaydi, quizkit esa uni bilmaydi |
 
 **Mustaqillik isboti:** [`example_project`](../packages/django-quizkit/example_project/README.md) —
 boshqa mavzudagi (haydovchilik guvohnomasi testi) loyiha. Unda EduMind kodi, kurs va mavzu
@@ -88,18 +88,18 @@ modellari yo'q, shablon va baholash usuli loyiha darajasida almashtirilgan.
 | `CourseOwnerRequiredMixin` | 5 ta: `courses`, `questionbank`, `quizzes`, `assessment`, `reports` |
 | `BootstrapFormMixin` | 4 ta ilovadagi 11 ta forma: `accounts`, `courses`, `questionbank`, `quizzes` |
 | `CourseMemberRequiredMixin` | 3 ta: `courses`, `quizzes`, `assessment` |
-| `TimeStampedModel` | 2 ta: `courses`, `questionbank` |
+| `TimeStampedModel` | 3 ta: `courses`, `questionbank`, `notifications` |
 | `ExportFile`, `file_response()` | 3 ta: `questionbank`, `reports`, `api` |
-| `percent()` | 2 ta: `assessment`, `reports` |
+| `percent()` | 3 ta: `assessment`, `reports`, `notifications` |
 | `OwnedModel`, `TeacherRequiredMixin`, `StudentRequiredMixin`, `generate_code()` | 1 ta: `courses` |
 
 Mixinlar `courses` ni import qilmaydi: kurs obyektida `is_member()` va `is_owned_by()` bo'lishi
 kifoya.
 
-**Ochiq band:** TZ bu komponentlar kamida 3 ta ilovada ishlatilishini talab qiladi. Kurs mixinlari
-va forma mixini buni bajaradi, abstract modellar hali yo'q. `notifications` dagi `Notification`
-modeli `TimeStampedModel` dan meros olsa, u uchinchi ilova bo'ladi. `Quiz` va `Question` `core` dan
-meros ololmaydi, chunki `django-quizkit` EduMind'ga bog'lanmasligi kerak.
+TZ umumiy abstract modellar va mixinlar kamida 3 ta ilovada ishlatilishini talab qiladi:
+`TimeStampedModel`, kurs mixinlari va forma mixini buni bajaradi. `OwnedModel` (`TimeStampedModel`
+ning davomi) hozircha faqat `Course` da. `Quiz` va `Question` `core` dan meros ololmaydi, chunki
+`django-quizkit` EduMind'ga bog'lanmasligi kerak.
 
 ### Servis qatlami — sayt va API uchun bitta mantiq
 
@@ -162,4 +162,3 @@ tekshirilmagan.
   ochish 10 qatordan qimmatroq tushardi.
 - Asosiy mantiq (import, test topshirish, baholash, hisobot) bitta servis qatlamida: sayt va API uni
   birga ishlatadi. `web` ichida kichik takrorlar bor, ular yuqorida ko'rsatilgan.
-- Qilinadigan ish: `TimeStampedModel` ni `notifications` da ishlatish.

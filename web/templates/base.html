@@ -30,6 +30,16 @@
         {% endif %}
       </ul>
       <ul class="navbar-nav">
+        {% if user.is_student %}
+        {% with unread=unread_notifications %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'notifications:list' %}" title="Bildirishnomalar">
+            <i class="bi bi-bell"></i><span class="d-md-none"> Bildirishnomalar</span>
+            {% if unread %}<span class="badge rounded-pill text-bg-danger">{{ unread }}<span class="visually-hidden"> ta o'qilmagan</span></span>{% endif %}
+          </a>
+        </li>
+        {% endwith %}
+        {% endif %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
             <i class="bi bi-person-circle"></i> {{ user.get_short_name }}

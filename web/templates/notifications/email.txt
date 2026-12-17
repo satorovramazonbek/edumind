@@ -1,0 +1,8 @@
+{% autoescape off %}Assalomu alaykum, {{ notification.user }}!
+
+{{ notification.title }}
+{{ notification.body }}
+{% if link %}
+Batafsil: {{ link }}
+{% endif %}
+EduMind{% endautoescape %}

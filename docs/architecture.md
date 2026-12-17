@@ -19,7 +19,7 @@
 | `assessment` | Test topshirish: boshlash, avtosaqlash, topshirish, natija, o'qituvchi bahosi. Mantiq `services.py` da (Facade): `start_attempt()`, `save_answers()`, `submit_attempt()`, `finalize_expired()`, `set_manual_score()`, `build_result()`; baholashni `quizkit.services.grade_attempt` (Strategy) bajaradi. `quizzes` sahifasiga `{% quiz_attempt_panel %}` tegi orqali ulanadi |
 | `reports` | O'qituvchi hisobotlari: `quiz_report()` (eng yaxshi urinish bo'yicha o'rtacha ball, eng ko'p xato qilingan savollar, topshirmagan talabalar), `course_report()`, `export_quiz_report()` — jadval `edumind_io.write_table()` orqali XLSX/CSV ga yoziladi |
 | `api` | REST API (`/api/v1/`, DRF + JWT + drf-spectacular). Yangi mantiq yo'q: view'lar `questionbank`, `assessment`, `reports` servislarini chaqiradi |
-| `notifications` | keyingi bosqichda |
+| `notifications` | Talabaga xabar: yangi test e'lon qilinganda va natija chiqqanda. `receivers.py` quizkit signallarini tinglaydi (Observer), `channels.py` — `InAppChannel`, `EmailChannel` (Strategy) va `get_channel()` (Factory), `services.py` — `notify()` (Facade) |
 
 ## django-quizkit ichida
 
@@ -88,6 +88,26 @@ stateDiagram-v2
   yuborilmaydi (testlar bilan tekshiriladi). Variant qiymati — faqat ID.
 - **Ruxsatlar**: talaba — `quizkit.add_attempt` + kurs a'zosi + faqat o'z urinishi; o'qituvchi —
   `quizkit.view_attempt` / `quizkit.change_answer` + kurs egasi.
+
+## Bildirishnomalar
+
+```mermaid
+flowchart LR
+    P["publish_quiz()"] -- quiz_published --> R["notifications/receivers.py"]
+    G["grade_attempt()"] -- attempt_graded --> R
+    R --> N["services.notify()"]
+    N --> I["InAppChannel<br/>(sayt ichida)"]
+    N --> E["EmailChannel"]
+```
+
+- `quizkit`, `quizzes` va `assessment` bildirishnomalar borligini bilmaydi: ular faqat signal yuboradi.
+- Har bir kanal uchun alohida `Notification` yozuvi. Yuborib bo'lmagan xabarda `sent_at` bo'sh qoladi.
+- Xabar yuborishdagi xato testni e'lon qilish yoki topshirishni to'xtatmaydi, faqat logga yoziladi.
+- Test e'londan olinib, qayta e'lon qilinsa, xabar faqat uni hali olmagan talabalarga boradi.
+- Yangi kanal: `Channel` dan meros olgan klass + `@register_channel`, `Notification.Channel` dagi nom va
+  `NOTIFICATION_CHANNELS` sozlamasi.
+- Xatlar so'rov ichida, bitta ulanish orqali ketadi (fon navbati yo'q): katta kurslarda Celery kabi
+  navbat kerak bo'ladi.
 
 ## REST API
 

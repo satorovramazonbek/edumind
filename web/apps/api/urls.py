@@ -33,6 +33,7 @@ urlpatterns = [
     path("courses/<int:course_pk>/quizzes/", views.QuizListCreateView.as_view(), name="quizzes"),
     path("quizzes/<int:pk>/attempts/", views.AttemptStartView.as_view(), name="attempt_start"),
     path("quizzes/<int:pk>/report/", views.QuizReportView.as_view(), name="quiz_report"),
+    path("notifications/", views.NotificationListView.as_view(), name="notifications"),
     path("attempts/<int:pk>/answers/", views.AttemptAnswersView.as_view(), name="answers"),
     path("attempts/<int:pk>/submit/", views.AttemptSubmitView.as_view(), name="submit"),
     path("attempts/<int:pk>/result/", views.AttemptResultView.as_view(), name="result"),

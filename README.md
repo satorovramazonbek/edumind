@@ -6,8 +6,7 @@ O'qituvchilar kurs, savollar banki va testlar yaratadigan, talabalar test topshi
 kuzatadigan Django veb-platformasi. Platforma qayta ishlatiladigan komponentlardan yig'iladi.
 
 > **Holat:** savollar banki (XLSX/CSV/Aiken/GIFT import), testlar, test topshirish, hisobotlar,
-> talabaning mavzular grafigi va REST API tayyor.
-> Bildirishnomalar (`notifications`) hali qo'shilmagan.
+> talabaning mavzular grafigi, bildirishnomalar (sayt ichida va email) va REST API tayyor.
 
 ## Skrinshotlar
 
@@ -76,6 +75,8 @@ python manage.py runserver
 | `DATABASE_URL` | `postgres://user:pass@host:5432/db` (bo'lmasa SQLite) |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `db` konteyneri uchun |
 | `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL` | Email sozlamalari (dev: konsol) |
+| `NOTIFICATION_CHANNELS` | Xabar kanallari (standart: `in_app,email`) |
+| `SITE_URL` | Xatlardagi havolalar uchun sayt manzili (standart: `http://localhost:8000`) |
 | `API_LOGIN_RATE`, `API_IMPORT_RATE` | API so'rovlar cheklovi (standart: `10/min`, `20/hour`) |
 | `API_NUM_PROXIES` | Ilova oldidagi ishonchli proksilar soni (standart: `0`) |
 
@@ -136,8 +137,8 @@ Coverage (2026-12-17): `web` — 99%, `edumind-io` — 99%, `django-quizkit` —
 - [x] (Q) Avtosaqlash: sahifa yangilansa yoki internet uzilsa javoblar yo'qolmaydi (JS + localStorage)
 
 **5. Bildirishnomalar (`notifications`)**
-- [ ] Yangi test e'lon qilinganda va natija chiqqanda talabaga xabar (`django-quizkit` signallari tayyor)
-- [ ] Kamida 2 kanal: email va sayt ichida
+- [x] Yangi test e'lon qilinganda va natija chiqqanda talabaga xabar (`django-quizkit` signallari orqali)
+- [x] 2 kanal: email (dev rejimida konsol) va sayt ichida (navbarda o'qilmaganlar soni)
 - [ ] (Q) Telegram bot
 
 **6. Hisobotlar (`web/apps/reports`)**
@@ -167,6 +168,7 @@ Swagger: <http://localhost:8000/api/docs/>, OpenAPI sxemasi: `/api/schema/`. Bar
 | POST | `/attempts/{id}/submit/` | Talaba (o'z urinishi) |
 | GET | `/attempts/{id}/result/` | Talaba (o'z urinishi), kurs egasi |
 | GET | `/quizzes/{id}/report/` | Kurs egasi |
+| GET | `/notifications/` (`is_read`) | Hamma (o'ziniki) |
 
 ```bash
 curl -X POST localhost:8000/api/v1/auth/token/ \
@@ -183,7 +185,7 @@ Loyihada AI yordamchi — Claude Code (Anthropic) ishlatildi. U yordamida yozilg
 | 1-bosqich: papka tuzilmasi, Docker, CI, `core`, `accounts`, `courses` | kod, shablonlar, testlar, README |
 | `edumind-io`: format adapterlari, registry, `BaseImporter`, CLI, jadval eksporti | kod, testlar, hujjat |
 | `django-quizkit`: `Question` va `Choice` modellari | kod, testlar |
-| `questionbank`, `assessment` (JS taymer va avtosaqlash bilan), `reports`, `api` | kod, shablonlar, testlar, hujjat |
+| `questionbank`, `assessment` (JS taymer va avtosaqlash bilan), `reports`, `notifications`, `api` | kod, shablonlar, testlar, hujjat |
 | `docs/reuse-report.md`, README, skrinshotlar | matn, takroriy kod tahlili, sahifalarni suratga olish |
 
 AI ishtirok etgan commitlarning ko'pida `Co-Authored-By: Claude` belgisi bor:
