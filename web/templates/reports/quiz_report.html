@@ -67,7 +67,8 @@
               <td class="text-end">{{ row.attempts }}</td>
               <td class="text-end">{% if row.best %}{{ row.best.score|floatformat:"-2" }} / {{ row.best.max_score|floatformat:"-2" }}{% else %}—{% endif %}</td>
               <td class="text-end">{% if row.percent is not None %}{{ row.percent }}%{% else %}—{% endif %}</td>
-              <td class="text-end pe-3">{% if row.best %}<a class="btn btn-sm btn-outline-primary" href="{% url 'assessment:result' row.best.pk %}">Natija</a>{% endif %}</td>
+              <td class="text-end pe-3 text-nowrap">{% if row.best %}<a class="btn btn-sm btn-outline-primary" href="{% url 'assessment:result' row.best.pk %}">Natija</a>{% endif %}
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'reports:student_topics' course.pk row.student.pk %}" title="Mavzular bo'yicha natijalar"><i class="bi bi-bar-chart"></i></a></td>
             </tr>
             {% empty %}
             <tr><td colspan="6" class="text-muted text-center py-4">Kursda talaba yo'q.</td></tr>

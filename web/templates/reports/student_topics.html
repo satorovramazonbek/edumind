@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Mavzular bo'yicha natijalar · {{ course.title }}{% endblock %}
+{% block content %}
+{% with student=report.student %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'courses:list' %}">Kurslarim</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a></li>
+  {% if teacher_view %}<li class="breadcrumb-item"><a href="{% url 'reports:course' course.pk %}">Hisobotlar</a></li>{% endif %}
+  <li class="breadcrumb-item active">Mavzular bo'yicha natijalar</li>
+</ol></nav>
+
+<h1 class="h3 mb-1">Mavzular bo'yicha natijalar</h1>
+<p class="text-muted mb-4">
+  {% if teacher_view %}Talaba: <strong>{{ student.get_full_name|default:student.email }}</strong> · {% endif %}
+  Har bir test bo'yicha eng yaxshi urinish hisobga olinadi{% if report.quizzes %} ({{ report.quizzes }} ta test){% endif %}.
+</p>
+
+{% if not report.with_data %}
+<div class="card border-0 shadow-sm"><div class="card-body text-center text-muted py-5">
+  <i class="bi bi-bar-chart fs-1 d-block mb-2"></i>
+  {% if teacher_view %}Talaba hali birorta testni topshirmagan.{% else %}Hali birorta testni topshirmagansiz. Test topshirgach, natijalaringiz shu yerda mavzular bo'yicha ko'rinadi.{% endif %}
+  <div class="mt-3"><a class="btn btn-outline-primary" href="{% url 'quizzes:list' course.pk %}"><i class="bi bi-ui-checks"></i> Testlar</a></div>
+</div></div>
+{% else %}
+
+{% if report.weakest %}
+<div class="alert alert-light border d-flex gap-2 align-items-start">
+  <i class="bi bi-lightbulb text-warning fs-5"></i>
+  <div>Eng past natija — <strong>{{ report.weakest.title }}</strong> ({{ report.weakest.percent }}%). {% if not teacher_view %}Shu mavzuni takrorlash tavsiya etiladi.{% endif %}</div>
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
+    <span class="fw-semibold">Natijalar grafigi</span>
+    <span class="small text-muted">
+      <span class="topic-key bg-success"></span> 80% va yuqori
+      <span class="topic-key bg-warning ms-2"></span> 50–79%
+      <span class="topic-key bg-danger ms-2"></span> 50% dan past
+    </span>
+  </div>
+  <div class="card-body">
+    <ul class="list-unstyled mb-0 topic-chart" aria-label="Mavzular bo'yicha natijalar foizda">
+      {% for t in report.topics %}
+      <li class="topic-row">
+        <span class="topic-label" title="{{ t.title }}">{{ t.title }}</span>
+        {% if t.percent is not None %}
+        <div class="progress flex-grow-1" role="progressbar" aria-label="{{ t.title }}" aria-valuenow="{{ t.percent }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {% if t.level == 'good' %}bg-success{% elif t.level == 'fair' %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ t.percent }}%"></div>
+        </div>
+        <span class="topic-value fw-semibold">{{ t.percent }}%</span>
+        {% else %}
+        <div class="progress flex-grow-1 bg-transparent border border-dashed"></div>
+        <span class="topic-value text-muted small">natija yo'q</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="small text-muted"><tr><th class="ps-3">Mavzu</th><th class="text-end">Savollar</th><th class="text-end">To'liq to'g'ri</th><th class="text-end">Ball</th><th class="text-end pe-3">Natija</th></tr></thead>
+      <tbody>
+        {% for t in report.topics %}
+        <tr>
+          <td class="ps-3">{{ t.title }}</td>
+          <td class="text-end">{{ t.questions }}</td>
+          <td class="text-end">{% if t.questions %}{{ t.correct }}{% else %}—{% endif %}</td>
+          <td class="text-end">{% if t.questions %}{{ t.earned|floatformat:"-2" }} / {{ t.possible|floatformat:"-2" }}{% else %}—{% endif %}</td>
+          <td class="text-end pe-3">{% if t.percent is not None %}{{ t.percent }}%{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+{% endblock %}

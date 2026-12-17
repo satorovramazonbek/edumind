@@ -26,6 +26,7 @@
 
 <a class="btn btn-outline-primary mb-4" href="{% url 'quizzes:list' course.pk %}"><i class="bi bi-ui-checks"></i> Testlar</a>
 {% if is_owner %}<a class="btn btn-outline-primary mb-4 ms-1" href="{% url 'reports:course' course.pk %}"><i class="bi bi-bar-chart"></i> Hisobotlar</a>{% endif %}
+{% if is_enrolled %}<a class="btn btn-outline-primary mb-4 ms-1" href="{% url 'reports:my_topics' course.pk %}"><i class="bi bi-bar-chart"></i> Mavzular bo'yicha natijalarim</a>{% endif %}
 
 <div class="row g-4">
   <div class="{% if is_owner %}col-lg-7{% else %}col-12{% endif %}">

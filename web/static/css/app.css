@@ -1,2 +1,15 @@
 .card { border-radius: .75rem; }
 .navbar-brand i { font-size: 1.25rem; }
+
+/* Mavzular grafigi (reports/student_topics.html) */
+.topic-chart { display: grid; gap: .75rem; }
+.topic-row { display: flex; align-items: center; gap: .75rem; }
+.topic-row .progress { height: 1.25rem; }
+.topic-label { flex: 0 0 35%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topic-value { flex: 0 0 4.5rem; text-align: right; }
+.topic-key { display: inline-block; width: .75rem; height: .75rem; border-radius: .2rem; vertical-align: -.05rem; }
+.border-dashed { border-style: dashed !important; }
+@media (max-width: 575.98px) {
+  .topic-row { flex-wrap: wrap; gap: .25rem .75rem; }
+  .topic-label { flex-basis: 100%; }
+}

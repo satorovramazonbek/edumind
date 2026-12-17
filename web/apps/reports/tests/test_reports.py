@@ -10,6 +10,7 @@ from openpyxl import load_workbook
 
 from apps.accounts.models import Role
 from apps.assessment import services as assessment
+from apps.courses.models import Course, Topic
 from apps.reports import services
 from apps.reports.services import StudentStatus
 from quizkit.models import Attempt, Choice, Question, QuestionType, Quiz
@@ -220,3 +221,135 @@ def test_percent_is_the_same_in_result_and_report(quiz, student):
 
 def test_error_rate_rounds_half_up(questions):
     assert services.QuestionStat(questions[0], asked=8, correct=3).error_rate == 63  # 62,5
+
+
+# ---------------------------------------------------------------- Mavzular grafigi
+
+
+@pytest.fixture
+def topics(course, questions):
+    """Oson va qiyin savol — "Ro'yxatlar", poytaxt — "Satrlar", "Lug'atlar"da savol yo'q."""
+    lists, strings, dicts = (
+        Topic.objects.create(course=course, title=t) for t in ("Ro'yxatlar", "Satrlar", "Lug'atlar")
+    )
+    for q, topic in zip(questions, (lists, lists, strings), strict=True):
+        q.topic = topic
+        q.save()
+    return lists, strings, dicts
+
+
+def percents(report):
+    return [(t.title, t.percent) for t in report.topics]
+
+
+class TestStudentTopicReport:
+    def test_best_attempt_per_topic(self, course, topics, taken):
+        ali, bobur = taken[0], taken[1]
+        report = services.student_topic_report(course, ali)
+        assert report.quizzes == 1
+        assert percents(report) == [("Ro'yxatlar", 100), ("Satrlar", 100), ("Lug'atlar", None)]
+
+        report = services.student_topic_report(course, bobur)
+        lists, strings, _ = report.topics
+        assert (lists.questions, lists.correct, lists.earned, lists.possible) == (2, 1, 1, 2)
+        assert (lists.percent, lists.level) == (50, "fair")
+        assert (strings.percent, strings.level) == (0, "weak")
+        assert report.weakest is strings
+
+    def test_not_started_and_in_progress_have_no_data(self, course, topics, taken):
+        for student in taken[2:]:
+            report = services.student_topic_report(course, student)
+            assert report.with_data == []
+            assert report.quizzes == 0
+            assert report.weakest is None
+
+    def test_questions_without_course_topic_are_grouped_last(
+        self, quiz, course, topics, students, questions, other_teacher
+    ):
+        questions[2].topic = None
+        questions[2].save()
+        assessment.submit_attempt(
+            assessment.start_attempt(quiz, students[0]), answers(questions, short="Toshkent")
+        )
+        report = services.student_topic_report(course, students[0])
+        assert percents(report)[-1] == ("Mavzusiz savollar", 100)
+        assert len(report.topics) == 4
+
+    def test_manual_override_is_counted(self, quiz, course, topics, students, questions):
+        attempt = assessment.submit_attempt(
+            assessment.start_attempt(quiz, students[0]), answers(questions, short="Tashkent")
+        )
+        answer = attempt.answers.select_related("question").get(question=questions[2])
+        assessment.set_manual_score(answer, Decimal("1"))
+        report = services.student_topic_report(course, students[0])
+        assert report.topics[1].percent == 100
+
+    def test_expired_attempt_is_finalized(self, quiz, course, topics, students):
+        attempt = assessment.start_attempt(quiz, students[0])
+        Attempt.objects.filter(pk=attempt.pk).update(
+            started_at=attempt.started_at - timedelta(minutes=20)
+        )
+        report = services.student_topic_report(course, students[0])
+        assert report.quizzes == 1
+        assert report.topics[0].percent == 0
+
+    def test_other_courses_are_ignored(self, teacher, course, topics, taken):
+        other = Course.objects.create(owner=teacher, title="Boshqa kurs")
+        other.students.add(taken[0])
+        report = services.student_topic_report(other, taken[0])
+        assert report.topics == []
+        assert report.quizzes == 0
+
+
+class TestStudentTopicViews:
+    def test_student_sees_own_chart(self, client, course, topics, taken):
+        client.force_login(taken[1])
+        response = client.get(reverse("reports:my_topics", args=[course.pk]))
+        assert response.status_code == 200
+        content = response.content.decode()
+        assert "Ro&#x27;yxatlar" in content and "50%" in content
+        assert "Eng past natija" in content
+
+    def test_empty_state(self, client, course, topics, students):
+        client.force_login(students[3])
+        response = client.get(reverse("reports:my_topics", args=[course.pk]))
+        assert "Hali birorta testni topshirmagansiz" in response.content.decode()
+
+    def test_only_enrolled_students(self, client, course, teacher, make_user):
+        url = reverse("reports:my_topics", args=[course.pk])
+        client.force_login(make_user(Role.STUDENT))
+        assert client.get(url).status_code == 403
+        client.force_login(teacher)
+        assert client.get(url).status_code == 403
+
+    def test_teacher_sees_student_chart(self, client, course, teacher, topics, taken):
+        client.force_login(teacher)
+        url = reverse("reports:student_topics", args=[course.pk, taken[0].pk])
+        response = client.get(url)
+        assert response.status_code == 200
+        assert "Ali" in response.content.decode()
+
+    def test_teacher_access_rules(
+        self, client, course, teacher, other_teacher, students, make_user
+    ):
+        url = reverse("reports:student_topics", args=[course.pk, students[0].pk])
+        client.force_login(other_teacher)
+        assert client.get(url).status_code == 403
+        client.force_login(students[0])
+        assert client.get(url).status_code == 403
+        client.force_login(teacher)
+        outsider = make_user(Role.STUDENT)
+        assert (
+            client.get(reverse("reports:student_topics", args=[course.pk, outsider.pk])).status_code
+            == 404
+        )
+
+    def test_links(self, client, course, teacher, quiz, taken):
+        client.force_login(taken[0])
+        detail = client.get(reverse("courses:detail", args=[course.pk])).content.decode()
+        assert reverse("reports:my_topics", args=[course.pk]) in detail
+        client.force_login(teacher)
+        detail = client.get(reverse("courses:detail", args=[course.pk])).content.decode()
+        assert reverse("reports:my_topics", args=[course.pk]) not in detail
+        report = client.get(reverse("reports:quiz", args=[course.pk, quiz.pk])).content.decode()
+        assert reverse("reports:student_topics", args=[course.pk, taken[0].pk]) in report

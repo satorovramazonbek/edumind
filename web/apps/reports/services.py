@@ -3,6 +3,7 @@
 * :func:`quiz_report` — bitta test: o'rtacha ball, eng ko'p xato qilingan savollar,
   topshirmagan talabalar;
 * :func:`course_report` — kursdagi barcha testlar qisqacha;
+* :func:`student_topic_report` — talabaning mavzular kesimidagi natijalari (grafik uchun);
 * :func:`export_quiz_report` — natijalar yoki savollar statistikasini XLSX/CSV ga
   (``edumind_io.write_table`` orqali) yozadi.
 
@@ -16,6 +17,7 @@ import io
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.utils.text import slugify
@@ -23,7 +25,7 @@ from django.utils.text import slugify
 from apps.assessment.services import finalize_expired
 from apps.core.export import ExportFile
 from apps.core.utils import percent
-from apps.courses.models import Course
+from apps.courses.models import Course, Topic
 from edumind_io import Table, get_table_writer, write_table
 from quizkit.models import Attempt, Question, Quiz
 
@@ -214,6 +216,118 @@ class CourseQuizSummary:
 def course_report(course: Course) -> list[CourseQuizSummary]:
     quizzes = Quiz.objects.for_context(course).order_by("-created_at")
     return [CourseQuizSummary(q, quiz_report(q, course)) for q in quizzes]
+
+
+# ---------------------------------------------------------------- Talaba: mavzular kesimi
+
+
+@dataclass
+class TopicStat:
+    """Bitta mavzu bo'yicha talaba to'plagan va to'plash mumkin bo'lgan ballar."""
+
+    topic: Topic | None
+    earned: Decimal = Decimal(0)
+    possible: Decimal = Decimal(0)
+    questions: int = 0
+    correct: int = 0
+
+    @property
+    def title(self) -> str:
+        return self.topic.title if self.topic else "Mavzusiz savollar"
+
+    @property
+    def percent(self) -> int | None:
+        if not self.questions:
+            return None
+        # Manfiy ball (jarimali baholash) grafikda 0% dan pastga tushmaydi
+        return max(percent(self.earned, self.possible) or 0, 0)
+
+    @property
+    def level(self) -> str:
+        """Grafik rangi uchun: ``good`` (80%+), ``fair`` (50–79%), ``weak``."""
+        value = self.percent
+        if value is None:
+            return "none"
+        if value >= 80:
+            return "good"
+        return "fair" if value >= 50 else "weak"
+
+
+@dataclass
+class StudentTopicReport:
+    course: Course
+    student: object
+    topics: list[TopicStat]
+    quizzes: int = 0
+
+    @property
+    def with_data(self) -> list[TopicStat]:
+        return [t for t in self.topics if t.questions]
+
+    @property
+    def weakest(self) -> TopicStat | None:
+        """Eng past natijali mavzu (kamida ikki mavzuda natija bo'lsa)."""
+        rated = self.with_data
+        if len(rated) < 2:
+            return None
+        return min(rated, key=lambda t: (t.percent, -t.questions))
+
+
+def _best_attempts(course: Course, student) -> list[Attempt]:
+    """Kursdagi har bir test bo'yicha talabaning eng yaxshi yakunlangan urinishi."""
+    quizzes = Quiz.objects.for_context(course)
+    attempts = Attempt.objects.filter(quiz__in=quizzes, user=student)
+    for attempt in attempts.filter(status=Attempt.Status.IN_PROGRESS).select_related("quiz"):
+        finalize_expired(attempt)
+    best: dict[int, Attempt] = {}
+    finished = (
+        attempts.filter(status__in=FINISHED).prefetch_related("answers").order_by("started_at")
+    )
+    for attempt in finished:
+        current = best.get(attempt.quiz_id)
+        # quiz_report bilan bir xil: eng yuqori ball, teng bo'lsa — birinchisi
+        if current is None or (attempt.score or 0) > (current.score or 0):
+            best[attempt.quiz_id] = attempt
+    return list(best.values())
+
+
+def student_topic_report(course: Course, student) -> StudentTopicReport:
+    """Talabaning kurs mavzulari kesimidagi natijalari.
+
+    Har bir test bo'yicha eng yaxshi urinish olinadi (o'qituvchi hisobotidagidek),
+    savollar mavzusi bo'yicha ballar yig'iladi. Kursning barcha mavzulari ro'yxatda
+    bo'ladi — natijasi yo'qlari ham, "Mavzusiz savollar" esa faqat bor bo'lsa, oxirida.
+    """
+    attempts = _best_attempts(course, student)
+    topics = list(course.topics.all())
+    stats: dict[int | None, TopicStat] = {t.pk: TopicStat(t) for t in topics}
+    topic_ct = ContentType.objects.get_for_model(Topic)
+
+    question_ids = {qid for a in attempts for qid in a.question_order}
+    by_id = Question.objects.in_bulk(question_ids)
+    for attempt in attempts:
+        answers = {a.question_id: a for a in attempt.answers.all()}
+        for qid in attempt.question_order:
+            question = by_id.get(qid)
+            if question is None:
+                continue
+            key = question.topic_id if question.topic_ct_id == topic_ct.pk else None
+            stat = stats.get(key)
+            if stat is None:
+                # Boshqa kursning mavzusi yoki o'chirilgan mavzu — "mavzusiz" deb olinadi
+                stat = stats.setdefault(None, TopicStat(None))
+            answer = answers.get(qid)
+            score = (answer.final_score if answer else None) or Decimal(0)
+            stat.questions += 1
+            stat.possible += question.points
+            stat.earned += score
+            if score >= question.points:
+                stat.correct += 1
+
+    ordered = [stats[t.pk] for t in topics]
+    if None in stats:
+        ordered.append(stats[None])
+    return StudentTopicReport(course, student, ordered, quizzes=len(attempts))
 
 
 # ---------------------------------------------------------------- Eksport
