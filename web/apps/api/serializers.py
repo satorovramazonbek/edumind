@@ -10,6 +10,7 @@ from rest_framework import serializers
 
 from apps.assessment import services as assessment
 from apps.courses.models import Course, Topic
+from apps.notifications.models import Notification
 from apps.questionbank.models import ImportJob
 from quizkit.models import Attempt, Choice, Question, QuestionType, Quiz, QuizRule
 from quizkit.selectors import question_bank
@@ -437,3 +438,13 @@ class QuizReportSerializer(serializers.Serializer):
 
     def get_submitted_count(self, report) -> int:
         return len(report.submitted)
+
+
+# ---------------------------------------------------------------- Bildirishnomalar
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Notification
+        fields = ("id", "event", "title", "body", "url", "is_read", "created_at")
+        read_only_fields = fields

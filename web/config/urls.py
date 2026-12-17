@@ -12,6 +12,7 @@ urlpatterns = [
     path("courses/<int:course_pk>/quizzes/", include("apps.quizzes.urls")),
     path("", include("apps.assessment.urls")),
     path("", include("apps.reports.urls")),
+    path("notifications/", include("apps.notifications.urls")),
     path("api/v1/", include("apps.api.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),

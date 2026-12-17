@@ -21,6 +21,7 @@ from apps.assessment import services as assessment
 from apps.core.export import file_response
 from apps.courses.forms import JoinCourseForm
 from apps.courses.models import Course
+from apps.notifications.models import Notification
 from apps.questionbank import services as bank
 from apps.questionbank.filters import QuestionFilter
 from apps.reports import services as reports
@@ -345,3 +346,20 @@ class AttemptResultView(AttemptAPIMixin, APIView):
             context={"show_key": teacher_view or attempt.quiz.show_explanations},
         )
         return Response(result.data)
+
+
+# ---------------------------------------------------------------- Bildirishnomalar
+
+
+class NotificationListView(generics.ListAPIView):
+    """Foydalanuvchining sayt ichidagi bildirishnomalari, yangisi birinchi. Filtr: ``is_read``."""
+
+    serializer_class = s.NotificationSerializer
+    queryset = Notification.objects.none()  # Swagger sxemasi uchun
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["is_read"]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.queryset
+        return Notification.objects.inbox(self.request.user)

@@ -37,6 +37,7 @@ LOCAL_APPS = [
     "apps.quizzes",
     "apps.assessment",
     "apps.reports",
+    "apps.notifications",
     "apps.api",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -65,6 +66,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.notifications.context_processors.unread_notifications",
             ],
         },
     },
@@ -100,6 +102,11 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="EduMind <noreply@edumind.local>")
+EMAIL_TIMEOUT = 10  # email serveri javob bermasa, sahifa uzoq kutib qolmasin
+
+# Bildirishnoma kanallari (notifications/channels.py) va xatlardagi havolalar uchun sayt manzili
+NOTIFICATION_CHANNELS = env.list("NOTIFICATION_CHANNELS", default=["in_app", "email"])
+SITE_URL = env("SITE_URL", default="http://localhost:8000")
 
 MESSAGE_TAGS = {40: "danger"}  # messages.ERROR -> Bootstrap "danger"
 
